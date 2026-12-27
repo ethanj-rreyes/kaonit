@@ -69,13 +69,15 @@ export function vegGap(d, a = DEFAULT_ADJUST) {
 }
 
 /** Whole packs for this many servings. Staples are left out: most kitchens have them. */
-export function shopping(d, servings, items, a = DEFAULT_ADJUST) {
-  const need = foodsIn(d).filter((id) => !STAPLES.includes(id)).map((id) => [id, market(d, id) * servings]);
-  if (a.veg) {
-    const same = need.find(([id]) => id === a.veg.id);
-    if (same) same[1] += a.veg.g * servings; else need.push([a.veg.id, a.veg.g * servings]);
+export const shopping = (d, servings, items, a = DEFAULT_ADJUST) => shoppingFor([{ d, servings, a }], items);
+/** The same for several meals. Amounts are added up before rounding to packs, so two meals can share one pack. */
+export function shoppingFor(meals, items) {
+  const need = new Map(), add = (id, g) => need.set(id, (need.get(id) ?? 0) + g);
+  for (const { d, servings, a = DEFAULT_ADJUST } of meals) {
+    for (const id of foodsIn(d)) if (!STAPLES.includes(id)) add(id, market(d, id) * servings);
+    if (a.veg) add(a.veg.id, a.veg.g * servings);
   }
-  return need.map(([id, g]) => {
+  return [...need].map(([id, g]) => {
     const item = find(items, id), pack = packGrams(item);
     return { id, item, packs: pack ? Math.max(1, Math.ceil(g / pack - 1e-9)) : 1 };
   });

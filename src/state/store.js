@@ -1,14 +1,19 @@
 // App state: a plain object, changed only through these actions. Saved in the browser when it can be.
-import { PEOPLE, TABLES, GROCER, blank } from '../data/people.js';
+import { EATEN, PEOPLE, TABLES, GROCER, blank } from '../data/people.js';
 import { RECIPES } from '../data/recipes.js';
+import { DAY, entry } from '../domain/diary.js';
+import { blocks } from '../domain/fit.js';
 import { DEFAULT_ADJUST } from '../domain/meals.js';
 
 const KEY = 'kasalo-v3';
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const omit = (o, k) => Object.fromEntries(Object.entries(o).filter(([x]) => x !== k));
 
+const eaten = (now = Date.now()) => EATEN.map(([by, id, days]) => entry(RECIPES.find((d) => d.id === id), by, DEFAULT_ADJUST, now - days * DAY));
+
 export const fresh = () => copy({
-  role: null, me: null, screen: 'role', tab: 'meals', open: null, sheet: null, draft: null, step: 0,
+  log: eaten(),
+  role: null, me: null, screen: 'role', tab: 'meals', open: null, plan: null, via: null, sheet: null, draft: null, step: 0,
   people: PEOPLE, tables: TABLES, grocer: GROCER, own: [], asks: [], adjust: {}, servings: {},
   meal: { q: '', cuisine: 'All', main: '', sort: '', chips: [], all: false }, shop: { q: '', aisle: 'All', sort: '', max: '', picked: false },
   desk: { tab: 'products', q: '', open: null, report: null },
@@ -25,13 +30,13 @@ export const adjustOf = (s, id, p = me(s)) => s.adjust[`${p?.id}:${id}`] ?? { ..
 export const servingsOf = (s, id) => s.servings[id] ?? table(s)?.members.length ?? 1;
 
 const editTable = (s, fn, id = s.me) => ({ ...s, tables: s.tables.map((t) => (t.members.includes(id) ? fn(t) : t)) });
-const editPerson = (s, id, patch) => ({ ...s, people: s.people.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
+const editPerson = (s, id, patch) => ({ ...s, plan: null, people: s.people.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
 const newCode = (s, random) => { let c; do c = `KSL-${100 + Math.floor(random() * 900)}`; while (s.tables.some((t) => t.code === c)); return c; };
 const soloTable = (s, id, random) => ({ code: newCode(s, random), members: [id], requests: [], basket: {}, meals: {}, got: [] });
 
 export const actions = {
   set: (s, patch) => ({ ...s, ...patch }),
-  signIn: (s, role, id = null) => ({ ...s, role, me: id, screen: 'app', tab: 'meals', open: null, sheet: null, meal: fresh().meal, shop: fresh().shop }),
+  signIn: (s, role, id = null) => ({ ...s, role, me: id, screen: 'app', tab: 'meals', open: null, plan: null, via: null, sheet: null, meal: fresh().meal, shop: fresh().shop }),
   signOut: (s) => ({ ...s, role: null, me: null, screen: 'role', open: null, sheet: null }),
   startProfile: (s) => ({ ...s, screen: 'setup', step: 0, draft: { ...copy(blank), code: '' } }),
   editDraft: (s, patch) => ({ ...s, draft: { ...s.draft, ...patch } }),
@@ -72,7 +77,13 @@ export const actions = {
     for (const l of lines) { const have = table(next).basket[l.id]?.qty ?? 0; if (have < l.packs) next = actions.add(next, l.id, l.packs - have); }
     return next;
   },
-  cooked: (s, id) => editTable(s, (t) => ({ ...t, meals: omit(t.meals, id) })),
+  /** Takes a meal off the week and logs a serving for everyone at the table who can eat it. */
+  cooked: (s, id, at = Date.now()) => {
+    const d = dish(s, id), ate = d ? s.people.filter((p) => table(s).members.includes(p.id) && !blocks(d, p).length) : [];
+    return editTable({ ...s, log: [...s.log, ...ate.map((p) => entry(d, p.id, adjustOf(s, id, p), at))] }, (t) => ({ ...t, meals: omit(t.meals, id) }));
+  },
+  ate: (s, id, at = Date.now()) => ({ ...s, log: [...s.log, entry(dish(s, id), s.me, adjustOf(s, id), at)] }),
+  forgetMeal: (s, id) => ({ ...s, log: s.log.filter((e) => e.id !== id || e.by !== s.me) }),
   got: (s, id) => editTable(s, (t) => ({ ...t, got: t.got.includes(id) ? t.got.filter((g) => g !== id) : [...t.got, id] })),
   clearGot: (s) => editTable(s, (t) => ({ ...t, got: [], basket: Object.fromEntries(Object.entries(t.basket).filter(([id]) => !t.got.includes(id))) })),
   adjustMeal: (s, id, patch) => ({ ...s, adjust: { ...s.adjust, [`${s.me}:${id}`]: { ...adjustOf(s, id), ...patch } } }),

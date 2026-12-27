@@ -18,3 +18,6 @@ export const GROCER = {
   prices: { malunggay: 18, kangkong: 20, tofu: 24, gata: 38, sampalok: 22, chicken: 112, breast: 105, sitaw: 30, pasta: 98, couscous: 145, tortilla: 120, kidney: 46, blackbeans: 52, tomcan: 48, zucchini: 85, mushroom: 95, mixveg: 110, salmon: 265, mozzarella: 165 },
   out: ['broccoli'], deals: { tinola: 20 }, extra: [],
 };
+
+// Made-up meals from the past few days: [person, recipe, days ago].
+export const EATEN = [['marco', 'padobo', 1], ['marco', 'tinola', 2], ['marco', 'giniling', 4], ['marco', 'chili', 5], ['trisha', 'giniling', 1], ['trisha', 'ratatouille', 3], ['trisha', 'paksiw', 4], ['paolo', 'tinola', 1], ['paolo', 'redbeans', 3]];
