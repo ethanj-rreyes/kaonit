@@ -14,15 +14,16 @@ python3 -m http.server 8000
 
 Open http://localhost:8000. There is nothing to install or build. To host it, turn on GitHub Pages for the `main` branch.
 
-It opens in a phone frame. "Wide view" in the header switches to the desktop layout.
+Sign in with any sample account, and switch from the menu at the top right.
 
-**Demo story**
-1. **Household:** Trisha and Marco share one budget. Same tinola, two portions. Switch "Viewing as" to Marco to see his private, sourced reason.
-2. **Basket:** malunggay is out of stock. Swap it for something that still suits both, or add it by hand.
-3. **Ask, optional:** if Marco wants a second opinion, he sends a question with his plan attached. The dietitian replies and can suggest swaps, which Marco tries or skips. Shopping never waits for this.
-4. **Store:** see which wanted items are missing, set a bundle, paste a catalog.
+| Account | What to try |
+|---|---|
+| **Trisha** or **Marco** | They share one budget. Open Chicken tinola in each account: same meal, two portions, and Marco's reason is private to him. In Basket, replace the missing malunggay. |
+| **Marco**, Ask tab | Optional. Send a question with his plan attached. |
+| **Sample dietitian** | Reply, or suggest a swap that Marco can try or skip. |
+| **Sunrise Grocer** | See wanted items, set a bundle, paste a catalog. |
 
-"Reset the demo" in the footer restores the start.
+Households get a phone app. Stores and dietitians get a full-width one. "Clear my changes" in the menu restores the start.
 
 ## How a meal is chosen
 
@@ -42,7 +43,7 @@ Rules are fixed data in `src/data/rules.js`. No AI writes health advice, and a t
 
 - **Real:** nutrition values (USDA SR28, public domain) and the health rules above.
 - **Simulated:** people, stores, prices, stock, and every dietitian reply. No real dietitian has reviewed these meals.
-- Three roles run in one browser. There are no accounts, server or live syncing.
+- Sign-in only switches between sample accounts in one browser. There are no passwords, server or live syncing.
 
 ## Known limits
 
