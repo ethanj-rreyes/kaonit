@@ -6,6 +6,7 @@ import { householdView } from './ui/household.js';
 import { storeView } from './ui/storeView.js';
 import { dietitianView } from './ui/dietitian.js';
 import { food } from './ui/dom.js';
+import { icon } from './ui/icons.js';
 
 const VIEWS = { household: householdView, store: storeView, dietitian: dietitianView };
 const main = document.getElementById('main');
@@ -60,7 +61,8 @@ function update(next) { state = next; save(state); draw(); }
 function draw() {
   const focused = document.activeElement?.id;
   document.body.dataset.view = state.view;
-  document.getElementById('view').textContent = state.view === 'phone' ? 'Wide view' : 'Phone view';
+  document.body.dataset.roleNow = state.role;
+  document.getElementById('view').innerHTML = state.view === 'phone' ? `${icon('monitor')}Wide view` : `${icon('smartphone')}Phone view`;
   main.innerHTML = VIEWS[state.role](state);
   document.querySelectorAll('[data-role]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.role === state.role)));
   if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
@@ -71,6 +73,7 @@ document.addEventListener('click', (e) => { const el = e.target.closest('[data-a
 document.addEventListener('change', (e) => { const el = e.target.closest('[data-change]'); if (el) CHANGE[el.dataset.change](el, ...args(el)); });
 document.addEventListener('submit', (e) => { const el = e.target.closest('[data-submit]'); if (el) { e.preventDefault(); SUBMIT[el.dataset.submit](new FormData(el), ...args(el)); } });
 
+document.querySelectorAll('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
 document.querySelectorAll('[data-app-name]').forEach((el) => { el.textContent = APP.name; });
 document.querySelector('[data-app-tagline]').textContent = APP.tagline;
 draw();
