@@ -18,13 +18,13 @@ export function plate(items, name) {
   return `<svg class="plate" viewBox="0 0 100 100" role="img" aria-label="${esc(name)}'s plate: ${label}"><circle class="rim" cx="50" cy="50" r="47"/>${sectors}</svg>`;
 }
 
-/** Plates side by side, one column per person. `showCheck` adds the plate method result for the dietitian. */
-export function comparePlates(recipe, people, showCheck = false) {
+/** Plates side by side, one column per person. `checkFor` adds the plate method result for one person who shared their diabetes. */
+export function comparePlates(recipe, people, checkFor = null) {
   const cols = people.map((m) => { const items = portionFor(recipe, m); return { m, items, s: plateShares(items), n: nutritionOf(items) }; });
   const row = (label, cell, key = '') => `<tr><th scope="row">${key ? `<i class="key p-${key}"></i>` : ''}${label}</th>${cols.map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`;
-  const check = ({ m, items }) => (m.condition === 'diabetes' ? (followsPlateMethod(items) ? 'Fits' : 'Does not fit') : 'Not needed');
+  const check = ({ m, items }) => (m.id === checkFor ? (followsPlateMethod(items) ? 'Fits' : 'Does not fit') : '–');
   return `<div class="x-scroll"><table class="compare"><thead><tr><td></td>${cols.map((c) => `<th scope="col">${plate(c.items, c.m.name)}${esc(c.m.name)}</th>`).join('')}</tr></thead><tbody>
     ${PARTS.map(([p, l]) => row(l, (c) => pct(c.s[p]), p)).join('')}
     ${row('Energy', (c) => `${Math.round(c.n.kcal)} kcal`)}${row('Protein', (c) => `${Math.round(c.n.protein)} g`)}${row('Carbs', (c) => `${Math.round(c.n.carbs)} g`)}${row('Sodium', (c) => `${Math.round(c.n.sodium)} mg`)}
-    ${showCheck ? row('Plate method', check) : ''}</tbody></table></div>`;
+    ${checkFor ? row('Plate method', check) : ''}</tbody></table></div>`;
 }

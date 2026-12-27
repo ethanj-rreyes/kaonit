@@ -21,6 +21,8 @@ const CLICK = {
   role: (role) => go({ role, notice: '' }),
   tab: (tab) => go({ tab }),
   focus: (focus) => go({ focus }),
+  askTab: () => { update(actions.set(state, { tab: 'basket' })); document.getElementById('ask').scrollIntoView({ block: 'start' }); document.getElementById('q')?.focus({ preventScroll: true }); },
+  endConsult: () => update(actions.endConsult(state)),
   reset: () => { update({ ...demoState(), role: state.role, view: state.view }); toTop(); },
   view: () => go({ view: state.view === 'phone' ? 'wide' : 'phone' }),
   viewer: (viewer) => update(actions.set(state, { viewer })),
@@ -36,7 +38,6 @@ const CLICK = {
 };
 const CHANGE = {
   store: (el) => update(actions.set(state, { storeId: el.value, notice: '' })),
-  share: (el) => update(actions.set(state, { shared: el.checked })),
   budget: (el) => update(actions.setBudget(state, el.value)),
   mins: (el) => update(actions.setHousehold(state, { maxMinutes: Number(el.value) })),
   member: (el, id, key) => update(actions.setMember(state, id, { [key]: el.value })),
@@ -48,6 +49,8 @@ const CHANGE = {
 const SUBMIT = {
   addItem: (data, f) => update(actions.addItems(state, [{ id: `${f}-own`, food: f, name: `${food(f)}, added by you`, pack: Number(data.get('pack')), price: Number(data.get('price')), stock: true }])),
   addMember: (data) => { const name = data.get('name').trim(); if (name) update(actions.addMember(state, name)); },
+  ask: (data) => { const q = data.get('question').trim(); if (q) update(actions.ask(state, state.viewer, q)); },
+  reply: (data) => update(actions.reply(state, data.get('reply').trim())),
   review: (data, id) => update(actions.review(state, id, { status: 'approved', note: data.get('note').trim() })),
   importCsv: (data) => {
     const { items, errors } = parseCatalog(data.get('csv'));
