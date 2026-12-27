@@ -1,0 +1,12 @@
+{
+  "name": "household-healthy-basket",
+  "version": "1.0.0",
+  "description": "Turns healthy recipes into a store basket a household can afford, with a source for every reason.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "python3 -m http.server 8000"
+  },
+  "engines": { "node": ">=20" }
+}
