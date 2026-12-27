@@ -5,7 +5,7 @@ import { DAY, entry } from '../domain/diary.js';
 import { blocks } from '../domain/fit.js';
 import { DEFAULT_ADJUST } from '../domain/meals.js';
 
-const KEY = 'kasalo-v3';
+const KEY = 'kaonit-v1';
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const omit = (o, k) => Object.fromEntries(Object.entries(o).filter(([x]) => x !== k));
 
@@ -31,7 +31,7 @@ export const servingsOf = (s, id) => s.servings[id] ?? table(s)?.members.length 
 
 const editTable = (s, fn, id = s.me) => ({ ...s, tables: s.tables.map((t) => (t.members.includes(id) ? fn(t) : t)) });
 const editPerson = (s, id, patch) => ({ ...s, plan: null, people: s.people.map((p) => (p.id === id ? { ...p, ...patch } : p)) });
-const newCode = (s, random) => { let c; do c = `KSL-${100 + Math.floor(random() * 900)}`; while (s.tables.some((t) => t.code === c)); return c; };
+const newCode = (s, random) => { let c; do c = `KOI-${100 + Math.floor(random() * 900)}`; while (s.tables.some((t) => t.code === c)); return c; };
 const soloTable = (s, id, random) => ({ code: newCode(s, random), members: [id], requests: [], basket: {}, meals: {}, got: [] });
 
 export const actions = {

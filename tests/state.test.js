@@ -9,10 +9,10 @@ const join = (code) => { const s = actions.editDraft(actions.startProfile(fresh(
 
 test('a new profile gets its own table and signs in', () => {
   const s = join('');
-  assert.equal(me(s).name, 'Ana'); assert.deepEqual(table(s).members, ['ana']); assert.equal(table(s).code, 'KSL-550');
+  assert.equal(me(s).name, 'Ana'); assert.deepEqual(table(s).members, ['ana']); assert.equal(table(s).code, 'KOI-550');
 });
 test('a friend code asks first, and the friend decides', () => {
-  let s = join('KSL-482');
+  let s = join('KOI-482');
   assert.deepEqual(table(s).members, ['ana'], 'not in yet');
   s = actions.add(s, 'pechay', 2);
   const no = actions.answerJoin(as('trisha', s), 'ana', false);
@@ -22,8 +22,8 @@ test('a friend code asks first, and the friend decides', () => {
   assert.equal(table(yes).basket.pechay.qty, 2); assert.equal(yes.tables.filter((t) => t.members.includes('ana')).length, 1);
 });
 test('someone outside the table cannot approve a request', () => {
-  const s = join('KSL-482');
-  assert.equal(actions.answerJoin(as('paolo', s), 'ana', true).tables.find((t) => t.code === 'KSL-482').members.length, 2);
+  const s = join('KOI-482');
+  assert.equal(actions.answerJoin(as('paolo', s), 'ana', true).tables.find((t) => t.code === 'KOI-482').members.length, 2);
 });
 test('leaving a table keeps the others together', () => {
   const s = actions.leaveTable(as('marco'), () => 0.1);

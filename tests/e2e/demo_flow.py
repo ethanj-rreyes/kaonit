@@ -27,8 +27,8 @@ with sync_playwright() as p:
     pick('goal-veg'); pick('allergies-egg'); pick('avoid-pork'); shot('setup-food'); page.click('#setup .btn')
     pick('condition-diabetes'); pick('medicine-yes'); see('Talk to your doctor'); pick('condition-gerd'); pick('triggers-tomato'); shot('setup-health'); page.click('#setup .btn')
     pick('time-45'); page.click('#setup .btn'); page.fill('#budget', '10'); page.click('#setup .btn'); see('at least ₱50')
-    page.fill('#budget', '900'); page.click('#setup .btn'); page.fill('#code', 'ksl-999'); page.click('#setup .btn'); see('can’t find that code')
-    page.fill('#code', 'ksl-482'); shot('setup-share'); page.click('#setup .btn'); see('What are you cooking, Ana?')
+    page.fill('#budget', '900'); page.click('#setup .btn'); page.fill('#code', 'koi-999'); page.click('#setup .btn'); see('can’t find that code')
+    page.fill('#code', 'koi-482'); shot('setup-share'); page.click('#setup .btn'); see('What are you cooking, Ana?')
     assert page.locator('.track [data-id=adobo]').count() == 0, 'egg dish shown to someone with an egg allergy'
 
     # Trisha accepts, and they share a basket

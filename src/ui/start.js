@@ -46,7 +46,7 @@ export const STEPS = [
   { title: 'Your health', body: FIELDS.health },
   { title: 'Your day', body: FIELDS.day },
   { title: 'Your budget', body: FIELDS.budget },
-  { title: 'Eat with someone?', body: (p) => `<p>Use a friend’s code to share one basket. They get to say yes first.</p><label class="fld" for="code">Friend code</label><input id="code" name="code" placeholder="KSL-000" autocapitalize="characters" autocomplete="off" maxlength="7" value="${esc(p.code)}" aria-describedby="e-code"><p class="err" id="e-code" aria-live="polite"></p><p class="fine">No code? Leave it empty. You’ll get your own to share.</p>` },
+  { title: 'Eat with someone?', body: (p) => `<p>Use a friend’s code to share one basket. They get to say yes first.</p><label class="fld" for="code">Friend code</label><input id="code" name="code" placeholder="KOI-000" autocapitalize="characters" autocomplete="off" maxlength="7" value="${esc(p.code)}" aria-describedby="e-code"><p class="err" id="e-code" aria-live="polite"></p><p class="fine">No code? Leave it empty. You’ll get your own to share.</p>` },
 ];
 export function setupErrors(s) {
   const p = s.draft, e = {};

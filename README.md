@@ -1,6 +1,9 @@
-# Kasalo
+# KaOnIt
 
-**Good food that fits you.** Kasalo turns "eat healthier" into a real meal, a priced basket and a reason you can check.
+**Healthy eating you can count on.**
+
+KaOnIt joins *kaon* (eat) and "count on it".
+ KaOnIt turns "eat healthier" into a real meal, a priced basket and a reason you can check.
 
 It weighs your health, allergies, cooking time and weekly budget. You pick a meal, see how your plate compares with published guidance, fix it in one tap, and shop for exactly what it needs. If you want a second opinion, you can ask a dietitian and choose what they see.
 
@@ -21,7 +24,7 @@ Open http://localhost:8000. Nothing to install or build. To host it, turn on Git
 | **Marco, You tab** | See what he has been eating: his average plate and nutrients over the last 7 days. |
 | **Plan meals, Trisha** | She shares Marco's basket but can't see his condition. |
 | **Plan meals, Paolo** | He is under 18, so calories are hidden and a guardian has to know before he asks a dietitian. |
-| **Create your profile** | Six short steps. Use friend code `KSL-482` to ask to join Marco and Trisha. |
+| **Create your profile** | Six short steps. Use friend code `KOI-482` to ask to join Marco and Trisha. |
 | **Give nutrition advice** | Answer a question you sent as Marco. |
 | **Sell groceries** | Change a price, upload a CSV, see what people need. |
 

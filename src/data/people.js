@@ -8,8 +8,8 @@ export const PEOPLE = [
   person('paolo', { name: 'Paolo', age: '13', allergies: ['egg'], time: 30, budget: 500 }),
 ];
 export const TABLES = [
-  { code: 'KSL-482', members: ['trisha', 'marco'], requests: [], basket: {}, meals: {}, got: [] },
-  { code: 'KSL-731', members: ['paolo'], requests: [], basket: {}, meals: {}, got: [] },
+  { code: 'KOI-482', members: ['trisha', 'marco'], requests: [], basket: {}, meals: {}, got: [] },
+  { code: 'KOI-731', members: ['paolo'], requests: [], basket: {}, meals: {}, got: [] },
 ];
 
 // The sample grocer's own prices are made up. Anything it hasn't priced shows the official price.
