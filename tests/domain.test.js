@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FOODS, USDA, SALE } from '../src/data/foods.js';
+import { FOODS, RECORDS, SALE } from '../src/data/foods.js';
 import { ITEMS, ITEM, STAPLES } from '../src/data/items.js';
 import { LABEL } from '../src/data/labels.js';
 import { RECIPES, CUISINES } from '../src/data/recipes.js';
@@ -31,12 +31,12 @@ test('item ids are unique and prices are positive or missing', () => {
   for (const i of ITEMS) assert.ok(i.price >= 0 && (i.price > 0) === (i.per > 0), i.id);
 });
 test('every nutrition record and label resolves, with a source', () => {
-  for (const u of Object.values(SALE)) assert.equal(USDA[u].n.length, 7);
+  for (const u of Object.values(SALE)) assert.equal(RECORDS[u].n.length, 7);
   for (const [id, l] of Object.entries(LABEL)) { assert.ok(ITEM[id], id); assert.match(l.s[1], /^https:/); assert.equal(l.n.length, 7); }
 });
 test('every condition that plans meals names a source', () => {
   for (const [id, c] of Object.entries(CONDITIONS)) if (c.mode === 'plan') assert.ok(SOURCES[c.source]?.url, id);
-  for (const id of ['vinegar', 'tamarind', 'gata']) assert.ok(!TRIGGERS[id].named, `${id} is not on NIDDK's list`);
+  for (const id of ['vinegar', 'tamarind', 'gata']) assert.ok(!TRIGGERS[id].named, `${id} is not on the NNC's list`);
 });
 
 test('pack sizes and unit prices', () => {
@@ -49,7 +49,7 @@ test('pack sizes and unit prices', () => {
 test('labels are scaled to 100 g and gaps stay gaps', () => {
   assert.equal(Math.round(nutrition('m1')[0]), 464);
   assert.equal(nutrition('c4')[6], null);
-  assert.equal(nutrition('calamansi'), null);
+  assert.equal(nutrition('sampalok')[3], null);
 });
 test('sorting puts items without the figure last', () => {
   const low = searchItems(ITEMS, { sort: 'low' });
@@ -69,7 +69,7 @@ test('a suggested vegetable brings tinola to half vegetables', () => {
 });
 test('rice only counts where it is served on the side', () => {
   assert.equal(serving(R.tinola, { rice: 0, veg: null }).kcal, 253);
-  assert.equal(Math.round(serving(R.tinola, plain).kcal), 458);
+  assert.equal(Math.round(serving(R.tinola, plain).kcal), 457);
   assert.equal(serving(R.caprese, plain).kcal, 342);
   assert.equal(serving(R.tinola, plain).sodium, null);
 });
@@ -89,15 +89,15 @@ test('allergies and avoided foods block a meal', () => {
   assert.equal(blocks(R.tinola, { ...trisha, avoid: ['fish'] }).length, 1, 'patis counts as fish');
   assert.ok(forYou(RECIPES, paolo, adjust).every((d) => !blocks(d, paolo).length));
 });
-test('diabetes compares the plate with CDC and offers a fix', () => {
+test('diabetes compares the plate with Pinggang Pinoy and offers a fix', () => {
   const before = notes(R.tinola, marco, plain);
-  assert.ok(before.some((n) => n.tone === 'watch' && n.source === 'cdc' && n.fix));
+  assert.ok(before.some((n) => n.tone === 'watch' && n.source === 'plate' && n.fix));
   const a = { rice: 0.5, veg: null }, after = notes(R.tinola, marco, { ...a, veg: { id: 'pechay', g: vegGap(R.tinola, a) } });
   assert.ok(after.every((n) => n.tone === 'good'), JSON.stringify(after));
 });
 test('missing salt is said, never guessed', () => {
   assert.match(notes(R.tinola, { ...trisha, condition: 'bp' }, plain)[0].text, /doesn’t list its salt/);
-  assert.match(notes(R.thai, { ...trisha, condition: 'bp' }, plain)[0].text, /2,300/);
+  assert.match(notes(R.thai, { ...trisha, condition: 'bp' }, plain)[0].text, /1,500/);
 });
 test('reflux only blocks triggers the person picked', () => {
   const p = { ...trisha, condition: 'gerd', triggers: ['tomato'] };

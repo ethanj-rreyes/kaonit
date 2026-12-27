@@ -1,5 +1,6 @@
 // Shop: aisles, sorting, and what's in each product.
-import { SALE, USDA } from '../data/foods.js';
+import { SALE, RECORDS } from '../data/foods.js';
+import { SODIUM_ALL } from '../data/rules.js';
 import { AISLES, ALLERGENS, ITEM } from '../data/items.js';
 import { LABEL } from '../data/labels.js';
 import { SORTS, clashes, find, isBestPrice, nutrition, per100, searchItems, shelf, similar } from '../domain/catalog.js';
@@ -59,8 +60,8 @@ ${home ? front(s) : ''}<div id="results">${shopResults(s)}</div>
 
 const NAMES = [['Energy', 'kcal', 0], ['Protein', 'g', 1], ['Carbs', 'g', 1], ['Sugars', 'g', 1], ['Fiber', 'g', 1], ['Fat', 'g', 1], ['Sodium', 'mg', 0]];
 export function itemSheet(s, id) {
-  const store = storeOf(s), items = shelf(store), i = find(items, id), L = LABEL[id], u = !L && SALE[id] && USDA[SALE[id]], na = nutrition(id)?.[6], p = me(s);
-  const teen = p.age === '13', flag = na > 600 ? 'High in salt' : na != null && na <= 100 ? 'Low in salt' : '', bad = clashes(id, p);
+  const store = storeOf(s), items = shelf(store), i = find(items, id), L = LABEL[id], u = !L && SALE[id] && RECORDS[SALE[id]], na = nutrition(id)?.[6], p = me(s);
+  const teen = p.age === '13', salt = L ? L.n[6] : na, share = Math.round((salt / SODIUM_ALL) * 100), flag = salt == null ? '' : share >= 1 ? `${share}% of a day’s sodium limit in ${L ? L.u : '100 g'}` : 'Almost no sodium', bad = clashes(id, p);
   const mates = similar(items, i).filter((x) => x.id !== id).sort((a, b) => a.per - b.per).slice(0, 3);
   const val = (v, unit, d) => (v == null ? 'Not listed' : `<b>${num(v, d)}</b> ${unit}`), both = L && L.g !== 100;
   const table_ = L || u ? `<table class="lab"><thead><tr><td></td>${L ? `<th scope="col">${L.u}</th>` : ''}${both || u ? `<th scope="col">per 100 ${L && /ml/.test(L.u) ? 'ml' : 'g'}</th>` : ''}</tr></thead><tbody>${NAMES.map(([l, unit, d], k) => {
@@ -73,6 +74,6 @@ ${bad.length ? `<p class="note">Contains ${list(bad.map((a) => ALLERGENS[a].toLo
 <h3>Nutrition</h3>${L?.avg ? `<p class="fine">${L.avg}</p>` : ''}${flag ? `<p class="flag">${flag}</p>` : ''}${table_}${L?.note ? `<p class="fine">${L.note}</p>` : ''}
 ${mates.length ? `<h3>Similar items</h3>${mates.map((m) => `<div class="buy"><button class="info" data-do="item" data-id="${m.id}">${esc(m.name)}<small class="mut">${esc(m.size)}, ${perText(m)}</small></button>${tag(s, m)}</div>`).join('')}` : ''}
 <h3>Where this comes from</h3><div class="srcs">${i.price ? `<p>Price: ${i.own ? `${esc(store.name)}, a sample store with made-up prices.` : LABEL[id] || /^w\d/.test(id) ? PRICE_SOURCE.dti : PRICE_SOURCE.da}</p>` : ''}
-${L ? `<p>Nutrition: ${link(L.s[1], L.s[0])}.</p>` : u ? `<p>Nutrition: ${source('usda')}, record ${SALE[id]}, “${u.name}”.</p>` : ''}${flag ? `<p>Salt levels: ${link('https://www.nhs.uk/live-well/eat-well/food-guidelines-and-food-labels/how-to-read-food-labels/', 'NHS food label guide')}.</p>` : ''}</div>`];
+${L ? `<p>Nutrition: ${link(L.s[1], L.s[0])}.</p>` : u ? `<p>Nutrition: ${u.url ? link(u.url, 'DOST-FNRI, Philippine Food Composition Tables') : source('usda')}, record ${SALE[id]}, “${u.name}”.</p>` : ''}${flag ? `<p>Sodium limit of 2,000 mg a day for adults: ${source('salt')}.</p>` : ''}</div>`];
 }
 export { ITEM };

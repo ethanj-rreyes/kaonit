@@ -1,15 +1,16 @@
 // Plan my week: a set of meals that already fits, and what it was planned around.
 import { ALLERGENS } from '../data/items.js';
-import { CONDITIONS } from '../data/rules.js';
+import { CONDITIONS, GROUPS } from '../data/rules.js';
 import { AVOID, GOALS } from '../domain/fit.js';
 import { percents, serving, shares } from '../domain/meals.js';
-import { planAdjust, priceOf, tableBudget } from '../state/planner.js';
+import { shelf, find } from '../domain/catalog.js';
+import { coverage, planAdjust, priceOf, tableBudget } from '../state/planner.js';
 import { dish, me, storeOf, table } from '../state/store.js';
 import { I, icon } from './icons.js';
 import { count, esc, list, source, whole } from './html.js';
 import { plate } from './plate.js';
 
-const SOURCE = { diabetes: 'cdc', bp: 'dash', gerd: 'gerd' };
+const SOURCE = { diabetes: 'plate', bp: 'bp', gerd: 'gerd' };
 function fact(p, d, a) {
   const n = serving(d, a);
   if (p.condition === 'bp' || p.goal === 'salt') return n.sodium == null ? 'salt not listed' : `${Math.round(n.sodium)} mg sodium`;
@@ -18,7 +19,7 @@ function fact(p, d, a) {
   return `${percents(shares(d, a))[0]}% vegetables`;
 }
 export function planView(s) {
-  const p = me(s), { ids, size } = s.plan, t = table(s), store = storeOf(s), before = priceOf(s, []), after = priceOf(s, ids), left = tableBudget(s) - after.total, people = t.members.length;
+  const p = me(s), { ids, size, extras = [] } = s.plan, have = coverage(s, ids, extras), items = shelf(storeOf(s)), t = table(s), store = storeOf(s), before = priceOf(s, []), after = priceOf(s, ids, extras), left = tableBudget(s) - after.total, people = t.members.length;
   const around = [
     p.condition !== 'none' && ['Health', `${CONDITIONS[p.condition].label}${SOURCE[p.condition] ? `. ${source(SOURCE[p.condition])}` : ''}`],
     p.goal !== 'none' && ['Goal', GOALS[p.goal]],
@@ -33,6 +34,8 @@ ${ids.length ? `<p>${whole(after.total - before.total)} for ${count(people, 'per
 <div class="pad plan"><div class="seg" role="group" aria-label="How many meals"><span>Meals</span>${[3, 5, 7].map((n) => `<button data-do="plan" data-v="${n}" aria-pressed="${size === n}">${n}</button>`).join('')}</div>
 ${ids.length && ids.length < size ? `<p class="note">Only ${ids.length} fit your needs and what’s left of your budget.</p>` : ''}
 ${ids.map((id) => { const d = dish(s, id), a = planAdjust(s, d); return `<div class="pl"><button class="go" data-do="meal" data-id="${id}">${plate(shares(d, a))}<span><b>${esc(d.name)}</b><small>${d.time ? `${d.time} min` : 'Time not listed'}, ${fact(p, d, a)}</small></span></button><button class="link" data-do="swap" data-id="${id}" aria-label="Swap ${esc(d.name)}">Swap</button></div>`; }).join('')}
+${ids.length ? `<h2>${have.length} of 7 food groups</h2><ul class="grp">${Object.entries(GROUPS).map(([k, v]) => `<li class="${have.includes(k) ? 'on' : ''}">${have.includes(k) ? icon(I.check, 16) : ''}${v}${have.includes(k) ? '' : ', missing'}</li>`).join('')}</ul>
+${extras.map((id) => { const i = find(items, id); return `<div class="pl ex"><span><b>${esc(i.name)}</b><small>${esc(i.size)}, ${whole(i.price)}. Fills a missing group</small></span><button class="link" data-do="dropextra" data-id="${id}" aria-label="Remove ${esc(i.name)}">Remove</button></div>`; }).join('')}<p class="fine">Groups: ${source('groups')}</p>` : ''}
 ${ids.length ? '<button class="btn" data-do="addplan">Add all to basket</button>' : ''}
 ${after.unpriced.length ? `<p class="fine">Not counting ${list(after.unpriced.map((i) => i.name.toLowerCase()))}, which ${after.unpriced.length > 1 ? 'have' : 'has'} no verified price yet.</p>` : ''}
 <h2>Planned around</h2><dl class="ard">${around.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>

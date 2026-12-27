@@ -1,5 +1,5 @@
 // Plates, nutrition and shopping amounts for a recipe. Works the same for our recipes and a person's own.
-import { FOODS, RICE, USDA, SALE } from '../data/foods.js';
+import { FOODS, RICE, RECORDS, SALE } from '../data/foods.js';
 import { STAPLES } from '../data/items.js';
 import { find, packGrams } from './catalog.js';
 
@@ -48,7 +48,7 @@ export function serving(d, a = DEFAULT_ADJUST) {
     if (n.sodium != null) n.sodium += (v[6] ?? 0) * k;
   };
   add(RICE, riceOf(d, a));
-  if (a.veg) add(USDA[SALE[a.veg.id]].n, a.veg.g / 100);
+  if (a.veg) add(RECORDS[SALE[a.veg.id]].n, a.veg.g / 100);
   return n;
 }
 

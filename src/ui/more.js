@@ -46,7 +46,7 @@ function eaten(s) {
   const rows = [['kcal', 'Energy', 'kcal'], ['protein', 'Protein', 'g'], ['carbs', 'Carbs', 'g'], ['fat', 'Fat', 'g'], ['fiber', 'Fiber', 'g'], ['sodium', 'Sodium', 'mg']].filter(([k]) => k !== 'kcal' || !isTeen(p));
   return `<h2>What you’ve been eating</h2><p class="mut">${count(w.meals.length, 'meal')} you logged in the last 7 days</p>
 <div class="ate">${plate(w.plate)}<div class="key">${[['veg', 'Vegetables'], ['pro', 'Protein'], ['car', 'Rice and carbs']].map(([c, l], i) => `<div><b>${w.percent[i]}%</b><small><i class="${c}"></i>${l}</small></div>`).join('')}</div></div>
-${p.condition === 'diabetes' && w.plate[0] < PLATE.veg - 0.02 ? `<p class="note">Vegetables fill ${w.percent[0]}% of your plate. CDC suggests about half. ${source('cdc')}</p>` : ''}
+${p.condition === 'diabetes' && w.plate[0] < PLATE.veg - 0.02 ? `<p class="note">Vegetables fill ${w.percent[0]}% of your plate. Pinggang Pinoy suggests half, with fruit. ${source('plate')}</p>` : ''}
 <h3>Average meal</h3><table class="lab"><tbody>${rows.map(([k, l, u]) => { const x = w.average[k]; return `<tr><th scope="row">${l}${x.value != null && x.of < w.meals.length ? `<small class="mut">From ${x.of} of ${w.meals.length} meals</small>` : ''}</th><td>${x.value == null ? 'Not listed' : `<b>${num(x.value, 0)}</b> ${u}`}</td></tr>`; }).join('')}</tbody></table>
 <details class="sec"><summary><b>Meals</b><small class="mut">${w.meals.length}</small></summary><ul class="lst">${w.meals.map((e) => `<li><span>${esc(e.name)}<small class="mut">${day(e.at)}</small></span><button class="link" data-do="forget" data-id="${e.id}" aria-label="Remove ${esc(e.name)}">Remove</button></li>`).join('')}</ul></details>
 <p class="fine">Only you can see this.</p>`;

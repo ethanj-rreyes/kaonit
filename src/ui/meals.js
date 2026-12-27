@@ -1,5 +1,5 @@
 // Meals: rows to browse, a filtered grid, and one meal.
-import { FOODS, RICE } from '../data/foods.js';
+import { FOODS, RICE, SALE } from '../data/foods.js';
 import { ITEM, STAPLES } from '../data/items.js';
 import { CUISINES, FNRI, NIH } from '../data/recipes.js';
 import { CONDITIONS } from '../data/rules.js';
@@ -85,8 +85,8 @@ export function cookSheet(s) {
 <dl class="nut">${[...(isTeen(p) ? [] : [['Energy', n.kcal, 'kcal', 0]]), ['Protein', n.protein, 'g'], ['Carbs', n.carbs, 'g'], ['Fat', n.fat, 'g'], ['Fiber', n.fiber, 'g'], ['Sodium', n.sodium, 'mg', 0], ...extra].map(row).join('')}</dl>
 ${n.sodium == null ? '<p class="fine">This recipe doesn’t list its sodium.</p>' : ''}
 ${d.steps ? `<h3>How to cook it</h3>${d.prep ? `<p>${d.prep}.</p>` : ''}<ol class="stp">${d.steps.map((x) => `<li>${x}</li>`).join('')}</ol>` : ''}
-<h3>Where this comes from</h3><div class="srcs">${d.own ? `<p>Added up from ${source('usda')} and your amounts.</p>` : `<p>Recipe and nutrition: ${link(F ? FNRI : NIH, F ? 'DOST-FNRI healthy recipes booklet' : 'Deliciously Healthy Dinners, U.S. National Institutes of Health')}, page ${d.p}. It serves ${d.sv}, and we scale it to your servings. The steps are shortened.${F ? '' : ' Cups and pieces are turned into grams with USDA weights.'}</p>`}
-${with_.length ? `<p>${cap(list([rice && 'rice', a.veg && 'the added vegetable'].filter(Boolean)))}: ${source('usda')}.</p>` : ''}<p>The plate shows each food’s share by weight, which is close to the space it takes up.</p></div>`];
+<h3>Where this comes from</h3><div class="srcs">${d.own ? `<p>Added up from ${source('philfct')} and your amounts. A few foods they don’t list use ${source('usda')}.</p>` : `<p>Recipe and nutrition: ${link(F ? FNRI : NIH, F ? 'DOST-FNRI healthy recipes booklet' : 'Deliciously Healthy Dinners, U.S. National Institutes of Health')}, page ${d.p}. It serves ${d.sv}, and we scale it to your servings. The steps are shortened.${F ? '' : ' Cups and pieces are turned into grams with USDA weights.'}</p>`}
+${with_.length ? `<p>${cap(list([rice && 'rice', a.veg && 'the added vegetable'].filter(Boolean)))}: ${source(!a.veg || /^[A-Z]/.test(SALE[a.veg.id]) ? 'philfct' : 'usda')}.</p>` : ''}<p>The plate shows each food’s share by weight, which is close to the space it takes up.</p></div>`];
 }
 
 const PARTS = [['veg', 'Vegetables'], ['protein', 'Meat, fish, eggs and beans'], ['carb', 'Rice, bread and other carbs'], ['flavor', 'Seasonings and oil']];

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { blocks } from '../src/domain/fit.js';
 import { shares } from '../src/domain/meals.js';
-import { makePlan, planAdjust, priceOf, swapMeal, tableBudget, withMeals } from '../src/state/planner.js';
+import { coverage, makePlan, planAdjust, priceOf, swapMeal, tableBudget, withMeals } from '../src/state/planner.js';
 import { actions, dish, fresh, me, table } from '../src/state/store.js';
 
 const as = (id, patch = {}) => actions.editMe(actions.signIn(fresh(), 'home', id), patch);
@@ -38,4 +38,12 @@ test('adding a plan costs what the plan said and changes nothing before that', (
   assert.deepEqual(table(s).basket, {});
   assert.deepEqual(Object.keys(table(next).meals), ids);
   assert.equal(priceOf(next, []).total, said);
+});
+test('plans fill missing food groups when the budget and allergies allow', () => {
+  for (const id of ['trisha', 'marco', 'paolo']) { const s = as(id), p = makePlan(s); assert.ok(coverage(s, p.ids, p.extras).length >= (id === 'paolo' ? 5 : 7), `${id}: ${coverage(s, p.ids, p.extras)}`); assert.ok(priceOf(s, p.ids, p.extras).total <= tableBudget(s)); }
+  const s = as('paolo'), p = makePlan(s); assert.ok(!p.extras.includes('egg'), 'egg allergy');
+});
+test('high blood pressure plans only use meals that list their salt', () => {
+  const s = as('marco', { condition: 'bp' }), { ids } = makePlan(s);
+  assert.ok(ids.length >= 3); for (const id of ids) assert.ok(dish(s, id).e.some((x) => x[0] === 'Sodium' && x[1] != null), id);
 });

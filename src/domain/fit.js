@@ -35,14 +35,14 @@ export function notes(d, p, a) {
   const out = [], n = serving(d, a), [veg, , carb] = shares(d, a), pc = percents([veg, 1 - veg - carb, carb]);
   if (isReferred(p)) return out;
   if (p.condition === 'diabetes') {
-    if (carb <= PLATE.carb + 0.02) out.push({ tone: 'good', text: `Carbs are ${pc[2]}% of the plate, about the quarter CDC suggests`, source: 'cdc' });
-    else out.push({ tone: 'watch', text: `Carbs are ${pc[2]}% of the plate. CDC suggests about a quarter`, source: 'cdc', fix: true });
-    if (veg < PLATE.veg - 0.02) out.push({ tone: 'watch', text: `Vegetables are ${pc[0]}% of the plate. CDC suggests half`, source: 'cdc', fix: true });
+    if (carb <= PLATE.carb + 0.02) out.push({ tone: 'good', text: `Carbs are ${pc[2]}% of the plate, about the quarter Pinggang Pinoy suggests`, source: 'plate' });
+    else out.push({ tone: 'watch', text: `Carbs are ${pc[2]}% of the plate. Pinggang Pinoy suggests about a quarter`, source: 'plate', fix: true });
+    if (veg < PLATE.veg - 0.02) out.push({ tone: 'watch', text: `Vegetables are ${pc[0]}% of the plate. Pinggang Pinoy suggests half, with fruit`, source: 'plate', fix: true });
     out.push({ tone: 'good', text: `About ${Math.round(n.carbs)} g of carbs a serving`, source: d.own ? 'usda' : null });
   }
   if (p.condition === 'bp' || p.goal === 'salt') {
-    if (n.sodium == null) out.push({ tone: 'watch', text: 'This recipe doesn’t list its salt. Go easy on patis, toyo and salt', source: 'dash' });
-    else out.push({ tone: n.sodium > SODIUM_DAY / 3 ? 'watch' : 'good', text: `${Math.round(n.sodium)} mg of sodium, from a daily limit of ${SODIUM_DAY.toLocaleString('en-PH')} mg`, source: 'dash' });
+    if (n.sodium == null) out.push({ tone: 'watch', text: 'This recipe doesn’t list its salt. Go easy on patis, toyo and salt', source: 'bp' });
+    else out.push({ tone: n.sodium > SODIUM_DAY / 3 ? 'watch' : 'good', text: `${Math.round(n.sodium)} mg of sodium, from a daily limit of ${SODIUM_DAY.toLocaleString('en-PH')} mg`, source: 'bp' });
   }
   if (p.condition === 'gerd' && p.triggers.length) out.push({ tone: 'good', text: 'Leaves out the triggers you picked', source: p.triggers.some((t) => TRIGGERS[t].named) ? 'gerd' : null });
   if (p.goal === 'protein') out.push({ tone: 'good', text: `${Math.round(n.protein)} g of protein a serving` });
@@ -59,12 +59,13 @@ const RANK = {
   protein: (d, a) => serving(d, a).protein, veg: (d, a) => shares(d, a)[0], fiber: (d, a) => serving(d, a).fiber ?? -1,
   salt: (d, a) => -(serving(d, a).sodium ?? 9999), none: (d, a) => shares(d, a)[0],
 };
-/** Best matches first. Someone with diabetes sees the meals closest to the plate method first. */
+/** Best matches first. Someone with diabetes sees the meals closest to Pinggang Pinoy first.
+ *  For high blood pressure, only meals that list their salt. */
 export function forYou(dishes, p, adjust) {
   if (isReferred(p)) return [];
   const score = p.condition === 'diabetes' ? (d) => { const s = shares(d, adjust(d)); return -Math.abs(s[2] - PLATE.carb) - Math.max(0, PLATE.veg - s[0]); }
     : p.condition === 'bp' ? (d) => RANK.salt(d, adjust(d)) : (d) => RANK[p.goal](d, adjust(d));
-  return dishes.filter((d) => !blocks(d, p).length && (!d.time || d.time <= p.time)).sort((x, y) => score(y) - score(x));
+  return dishes.filter((d) => !blocks(d, p).length && (p.condition !== 'bp' || serving(d, adjust(d)).sodium != null) && (!d.time || d.time <= p.time)).sort((x, y) => score(y) - score(x));
 }
 
 export const MEAL_SORTS = {

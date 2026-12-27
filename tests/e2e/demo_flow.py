@@ -37,7 +37,7 @@ with sync_playwright() as p:
 
     # Marco fixes his plate and adds the meal
     do('switch'); do('signin', id='marco'); shot('meals')
-    page.click('.track [data-id=tinola]'); see('CDC suggests half'); shot('meal-before'); do('addveg'); see('added to each serving')
+    page.click('.track [data-id=tinola]'); see('Pinggang Pinoy suggests half'); shot('meal-before'); do('addveg'); see('added to each serving')
     expect(page.locator('.why .watch')).to_have_count(0); shot('meal-after')
     page.click('[data-do=sheet]'); see('How to cook it'); shot('steps'); page.keyboard.press('Escape')
     do('addmeal'); see('See your basket')
