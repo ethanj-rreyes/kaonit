@@ -14,6 +14,8 @@ python3 -m http.server 8000
 
 Open http://localhost:8000. There is nothing to install or build. To host it, turn on GitHub Pages for the `main` branch.
 
+It opens in a phone frame. "Wide view" in the header switches to the desktop layout.
+
 **Demo story**
 1. **Household:** Trisha and Marco share one budget. Same tinola, two portions. Switch "Viewing as" to Marco to see his private, sourced reason.
 2. **Basket:** malunggay is out of stock. Swap it for something that still suits both, or add it by hand.
