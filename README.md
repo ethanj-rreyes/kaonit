@@ -2,7 +2,7 @@
 
 Healthy meals a household can afford, with the reason shown.
 
-Eating healthy takes many steps: research, finding a recipe, matching it to a store, and checking the price. Kasalo does that homework. It weighs **nutrition, health conditions, lifestyle and budget**, turns a recipe into a store basket, and lets a dietitian check the result. *Kasalo* is a working name (change it in `src/config.js`).
+Eating healthy takes many steps: research, finding a recipe, matching it to a store, and checking the price. Kasalo does that homework. It weighs **nutrition, health conditions, lifestyle and budget**, turns a recipe into a store basket, and lets anyone ask a dietitian for a second opinion. *Kasalo* is a working name (change it in `src/config.js`).
 
 Built for the E-Konsulta Christmas Hackathon 2026.
 
@@ -19,7 +19,7 @@ It opens in a phone frame. "Wide view" in the header switches to the desktop lay
 **Demo story**
 1. **Household:** Trisha and Marco share one budget. Same tinola, two portions. Switch "Viewing as" to Marco to see his private, sourced reason.
 2. **Basket:** malunggay is out of stock. Swap it for something that still suits both, or add it by hand.
-3. **Dietitian:** review the real basket, swap an item, approve with a note.
+3. **Dietitian, optional:** if Marco is unsure, he sends a question with his plan attached. The dietitian replies, swaps an item or marks a meal okay. Shopping never waits for this.
 4. **Store:** see which wanted items are missing, set a bundle, paste a catalog.
 
 "Reset the demo" in the footer restores the start.
@@ -41,7 +41,7 @@ Rules are fixed data in `src/data/rules.js`. No AI writes health advice, and a t
 ## What is real and what is simulated
 
 - **Real:** nutrition values (USDA SR28, public domain) and the health rules above.
-- **Simulated:** people, stores, prices, stock, and every dietitian review. No real dietitian has reviewed these meals.
+- **Simulated:** people, stores, prices, stock, and every dietitian reply. No real dietitian has reviewed these meals.
 - Three roles run in one browser. There are no accounts, server or live syncing.
 
 ## Known limits
@@ -49,7 +49,7 @@ Rules are fixed data in `src/data/rules.js`. No AI writes health advice, and a t
 - The plate method describes space on a plate. The app estimates it by weight.
 - USDA values are for US samples. Philippine values (DOST-FNRI PhilFCT) should replace them for real use.
 - A few foods have no published fiber value, so the app says "at least".
-- Housemates cannot see each other's condition, but they can see portion sizes, which may hint at one.
+- Asking a dietitian shares only the asker's health details. Housemates cannot see each other's condition, but they can see portion sizes, which may hint at one.
 - This supports care from a doctor or dietitian. It does not diagnose, treat or replace it.
 
 ## Code
