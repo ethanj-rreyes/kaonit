@@ -1,5 +1,5 @@
 // Prices, pack sizes, nutrition and sorting for anything in the shop. Pure functions.
-import { SALE, USDA } from '../data/foods.js';
+import { SALE, RECORDS } from '../data/foods.js';
 import { ITEMS, ITEM, allergensOf } from '../data/items.js';
 import { LABEL } from '../data/labels.js';
 
@@ -33,7 +33,7 @@ export function per100(i) {
 export function nutrition(id) {
   const label = LABEL[id];
   if (label) return label.n.map((v) => (v == null ? null : (v * 100) / label.g));
-  return SALE[id] ? USDA[SALE[id]].n : null;
+  return SALE[id] ? RECORDS[SALE[id]].n : null;
 }
 export const similar = (items, i) => items.filter((x) => x.type === i.type && /100/.test(x.unit ?? ''));
 export const isBestPrice = (items, i) => {
