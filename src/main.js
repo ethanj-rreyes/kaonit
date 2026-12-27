@@ -2,6 +2,8 @@
 import { dish, actions, fresh, load, me, save, servingsOf, adjustOf, storeOf, table } from './state/store.js';
 import { FOODS } from './data/foods.js';
 import { find, shelf } from './domain/catalog.js';
+import { makePlan, planAdjust, swapMeal, withMeals } from './state/planner.js';
+import { planView } from './ui/plan.js';
 import { shares, shopping } from './domain/meals.js';
 import { parsePrices } from './domain/csv.js';
 import { TAB } from './ui/icons.js';
@@ -14,12 +16,12 @@ import { askView, basketView, youView } from './ui/more.js';
 import { deskRows, dietView, storeView } from './ui/desk.js';
 
 let s = load(), recipe = null, returnTo = null, scrolls = {};
-const $ = (q) => document.querySelector(q), main = $('#main'), sheetEl = $('#sheet');
+const $ = (q) => document.querySelector(q), $$ = (q) => [...document.querySelectorAll(q)], main = $('#main'), sheetEl = $('#sheet');
 const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 const say = (t) => { $('#say').textContent = t; };
 const items = () => shelf(storeOf(s));
 
-const VIEWS = { meals: () => (s.open && dish(s, s.open) ? mealView(s) : mealsView(s)), shop: () => shopView(s), basket: () => basketView(s), ask: () => askView(s), you: () => youView(s) };
+const VIEWS = { meals: () => (s.open === 'plan' && s.plan ? planView(s) : s.open && dish(s, s.open) ? mealView(s) : mealsView(s)), shop: () => shopView(s), basket: () => basketView(s), ask: () => askView(s), you: () => youView(s) };
 const view = () => (s.screen === 'role' ? roleView() : s.screen === 'people' ? peopleView(s) : s.screen === 'setup' ? setupView(s) : s.role === 'store' ? storeView(s) : s.role === 'diet' ? dietView(s) : VIEWS[s.tab]());
 const where = () => [s.screen, s.role, s.me, s.tab, s.open, s.step].join('|');
 let shown = '';
@@ -114,14 +116,21 @@ const DO = {
   signin: (d) => update(actions.signIn(s, 'home', d.id)),
   newprofile: () => update(actions.startProfile(s)),
   back: () => {
-    if (s.screen === 'app') return update({ ...s, open: null });
+    if (s.screen === 'app') return update({ ...s, open: s.via === 'plan' && s.plan && s.open !== 'plan' ? 'plan' : null, via: null });
     if (s.screen === 'setup' && s.step > 0) return update({ ...s, step: s.step - 1 });
     return update(s.screen === 'setup' ? { ...s, screen: 'people', draft: null } : { ...s, screen: 'role', role: null });
   },
   switch: () => { shut(); update(s.role === 'home' ? { ...actions.signOut(s), role: 'home', screen: 'people' } : actions.signOut(s)); },
   reset: (d, el) => { if (!el.dataset.sure) { el.dataset.sure = 1; el.textContent = 'Tap again to clear everything'; return; } scrolls = {}; update(fresh()); },
   tab: (d) => update({ ...s, tab: d.tab, open: d.tab === 'meals' && s.tab !== 'meals' ? s.open : null }),
-  meal: (d) => { shut(); update({ ...s, tab: 'meals', open: d.id }); },
+  meal: (d) => {
+    shut();
+    const planned = s.open === 'plan', next = planned ? actions.adjustMeal(s, d.id, planAdjust(s, dish(s, d.id))) : s;
+    update({ ...next, tab: 'meals', open: d.id, via: planned ? 'plan' : null });
+  },
+  plan: (d) => { update({ ...s, plan: makePlan(s, { size: Number(d.v ?? 5) }), open: 'plan', via: null }); say('Plan ready'); },
+  swap: (d) => { const plan = swapMeal(s, d.id); if (plan === s.plan) return say('Nothing else fits right now'); const i = s.plan.ids.indexOf(d.id); update({ ...s, plan }); $$('.pl')[i]?.classList.add('new'); say(`Swapped for ${dish(s, plan.ids[i]).name}`); },
+  addplan: () => { const n = s.plan.ids.length; update({ ...withMeals(s, s.plan.ids), plan: null, open: null, tab: 'basket' }); say(`${n} meals added to your basket`); },
   lane: (d) => { scrolls = {}; update(patch('meal', { ...fresh().meal, ...JSON.parse(d.more) })); main.scrollTop = 0; },
   cuisine: (d) => { update(patch('meal', { cuisine: d.v, all: d.v === 'All' ? false : s.meal.all })); main.scrollTop = 0; $(`.tabs2 [data-v="${d.v}"]`).scrollIntoView({ inline: 'center', block: 'nearest' }); },
   chip: (d) => update(patch('meal', { chips: s.meal.chips.includes(d.v) ? s.meal.chips.filter((c) => c !== d.v) : [...s.meal.chips, d.v] })),
@@ -142,7 +151,9 @@ const DO = {
   changeshop: () => { update(patch('shop', { picked: false, asked: true })); main.scrollTop = 0; main.focus({ preventScroll: true }); },
   plus: (d, el) => { if (s.tab !== 'basket') fly(d.id, (el.closest('.tag') ?? el).getBoundingClientRect()); qty(d.id, 1); },
   sub: (d) => qty(d.id, -1),
-  got: (d) => update(actions.got(s, d.id)), cleargot: () => update(actions.clearGot(s)), cooked: (d) => update(actions.cooked(s, d.id)),
+  got: (d) => update(actions.got(s, d.id)), cleargot: () => update(actions.clearGot(s)), cooked: (d) => { update(actions.cooked(s, d.id)); say('Saved to what you’ve eaten'); },
+  ate: () => { update(actions.ate(s, s.open)); say('Saved to what you’ve eaten'); },
+  forget: (d) => update(actions.forgetMeal(s, d.id)),
   store: (d) => update(actions.editMe(s, { store: d.id })),
   item: (d) => openSheet(() => itemSheet(s, d.id)),
   sheet: () => openSheet(() => cookSheet(s)), shut,

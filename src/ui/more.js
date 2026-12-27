@@ -2,9 +2,12 @@
 import { CONDITIONS } from '../data/rules.js';
 import { shelf } from '../domain/catalog.js';
 import { bill } from '../domain/basket.js';
+import { week } from '../domain/diary.js';
+import { PLATE } from '../data/rules.js';
 import { GOALS, isTeen } from '../domain/fit.js';
 import { dish, dishes, me, storeOf, table } from '../state/store.js';
-import { count, esc, peso, picks, select, whole } from './html.js';
+import { plate } from './plate.js';
+import { count, esc, num, peso, picks, select, source, whole } from './html.js';
 import { I, icon } from './icons.js';
 import { FIELDS } from './start.js';
 
@@ -35,11 +38,26 @@ ${teen ? `${picks('guardian', 'checkbox', [['yes', 'My parent or guardian knows 
 <button class="btn">Send question</button></form><p class="fine">For chest pain, fainting or anything sudden, call 911 or go to the nearest hospital.</p></div>`;
 }
 
+const day = (at) => new Date(at).toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' });
+/** The last seven days, from meals marked as eaten. Teens don't see calories. */
+function eaten(s) {
+  const p = me(s), w = week(s.log, p.id);
+  if (!w) return '<h2>What you’ve been eating</h2><p class="mut">Tap “I ate this” on a meal and your week shows up here.</p>';
+  const rows = [['kcal', 'Energy', 'kcal'], ['protein', 'Protein', 'g'], ['carbs', 'Carbs', 'g'], ['fat', 'Fat', 'g'], ['fiber', 'Fiber', 'g'], ['sodium', 'Sodium', 'mg']].filter(([k]) => k !== 'kcal' || !isTeen(p));
+  return `<h2>What you’ve been eating</h2><p class="mut">${count(w.meals.length, 'meal')} you logged in the last 7 days</p>
+<div class="ate">${plate(w.plate)}<div class="key">${[['veg', 'Vegetables'], ['pro', 'Protein'], ['car', 'Rice and carbs']].map(([c, l], i) => `<div><b>${w.percent[i]}%</b><small><i class="${c}"></i>${l}</small></div>`).join('')}</div></div>
+${p.condition === 'diabetes' && w.plate[0] < PLATE.veg - 0.02 ? `<p class="note">Vegetables fill ${w.percent[0]}% of your plate. CDC suggests about half. ${source('cdc')}</p>` : ''}
+<h3>Average meal</h3><table class="lab"><tbody>${rows.map(([k, l, u]) => { const x = w.average[k]; return `<tr><th scope="row">${l}${x.value != null && x.of < w.meals.length ? `<small class="mut">From ${x.of} of ${w.meals.length} meals</small>` : ''}</th><td>${x.value == null ? 'Not listed' : `<b>${num(x.value, 0)}</b> ${u}`}</td></tr>`; }).join('')}</tbody></table>
+<details class="sec"><summary><b>Meals</b><small class="mut">${w.meals.length}</small></summary><ul class="lst">${w.meals.map((e) => `<li><span>${esc(e.name)}<small class="mut">${day(e.at)}</small></span><button class="link" data-do="forget" data-id="${e.id}" aria-label="Remove ${esc(e.name)}">Remove</button></li>`).join('')}</ul></details>
+<p class="fine">Only you can see this.</p>`;
+}
+
 export function youView(s) {
   const p = me(s), t = table(s), open = s.edit;
   const part = (k, title, summary) => `<details class="sec" ${open === k ? 'open' : ''} data-sec="${k}"><summary><b>${title}</b><small class="mut">${summary}</small></summary><div class="edit">${FIELDS[k](p, s)}</div></details>`;
   return `<div class="top"><h1>${esc(p.name)}</h1></div><div class="pad">
 ${t.requests.map((id) => `<div class="note"><b>${nameOf(s, id)} wants to share your basket</b><div class="links"><button class="btn sm" data-do="join" data-id="${id}" data-yes="1">Accept</button><button class="link" data-do="join" data-id="${id}">Decline</button></div></div>`).join('')}
+${eaten(s)}
 <h2>Your table</h2><div class="code"><span>Friend code</span><b>${t.code}</b></div><p class="fine">${t.members.length > 1 ? `You share a basket and budget with ${t.members.filter((m) => m !== p.id).map((m) => nameOf(s, m)).join(' and ')}. Your health details stay private.` : 'Give this to someone to share one basket.'}</p>
 ${t.members.length > 1 ? '<button class="link" data-do="leave">Leave this table</button>' : `<form id="joinform" class="inline"><input id="joincode" aria-label="Friend’s code" placeholder="Enter a friend’s code" maxlength="7"><button class="btn sm">Ask to join</button></form><p class="err" id="e-joincode" aria-live="polite"></p>`}
 <h2>Your profile</h2>${part('food', 'Food', [GOALS[p.goal], p.allergies.length ? count(p.allergies.length, 'allergy', 'allergies') : 'no allergies'].join(', '))}${part('health', 'Health', p.condition === 'none' ? 'Nothing added' : CONDITIONS[p.condition].label)}${part('day', 'Cooking time', `Up to ${p.time} minutes`)}${part('budget', 'Weekly budget', `${whole(p.budget)} a week`)}

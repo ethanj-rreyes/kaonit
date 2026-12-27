@@ -42,8 +42,16 @@ with sync_playwright() as p:
     page.click('[data-do=sheet]'); see('How to cook it'); shot('steps'); page.keyboard.press('Escape')
     do('addmeal'); see('See your basket')
 
+    # Plan the week
+    do('back'); shot('meals-plan'); do('plan'); see('5 meals, picked for you'); see('Diabetes'); shot('plan'); page.screenshot() ; page.locator('[data-do=swap]').first.click(); page.locator('.pl .go').first.click(); see('Your plan'); do('back'); see('picked for you')
+    page.click('[data-do=plan][data-v="3"]'); see('3 meals, picked for you')
+    page.locator('.ard').scroll_into_view_if_needed(); shot('plan-why'); tab('meals')
+
+    # What Marco has been eating
+    tab('you'); see('4 meals you logged'); shot('you-eaten'); tab('meals'); page.click('.track [data-id=tinola]'); do('ate'); tab('you'); see('5 meals you logged'); page.click('.sec summary'); do('forget'); see('4 meals you logged'); tab('meals')
+
     # Filters
-    do('back'); do('cuisine', v='Mexican'); see('2 meals'); do('cuisine', v='All'); do('chip', v='quick'); shot('filters')
+    do('back') if page.locator('[data-do=back]').count() else None; do('cuisine', v='Mexican'); see('2 meals'); do('cuisine', v='All'); do('chip', v='quick'); shot('filters')
     page.fill('#mq', 'zzz'); see('No meals match'); do('clearmeals')
 
     # Own recipe
@@ -71,6 +79,8 @@ with sync_playwright() as p:
     # Paolo is 13 to 17: no calories, and a guardian has to know
     tab('you'); do('switch'); do('signin', id='paolo'); page.click('.track [data-do=meal] >> nth=0'); page.click('[data-do=sheet]'); assert 'kcal' not in page.inner_text('.pane'); page.keyboard.press('Escape')
     tab('ask'); page.fill('#at', 'Hi'); page.click('#ask .btn'); see('Tell a parent or guardian first')
+
+    tab('you'); see('What you’ve been eating'); assert 'Energy' not in page.inner_text('#main'), 'teen sees calories'
 
     # The dietitian answers and suggests a meal
     tab('you'); do('switch'); do('back'); page.set_viewport_size({'width': 1280, 'height': 800}); do('role', role='diet'); see('Marco asks'); see('Diabetes')

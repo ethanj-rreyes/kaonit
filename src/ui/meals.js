@@ -34,7 +34,7 @@ function rows(s) {
   const p = me(s), a = adj(s), ok = dishes(s).filter((d) => !blocks(d, p).length), mine = forYou(dishes(s), p, a);
   const title = p.condition === 'diabetes' ? 'Closest to your plate' : p.condition === 'bp' || p.goal === 'salt' ? 'Lower in salt' : p.goal === 'protein' ? 'High in protein' : p.goal === 'fiber' ? 'High in fiber' : 'Full of vegetables';
   const planned = Object.keys(table(s).meals).map((id) => dish(s, id)).filter((d) => d && (!d.own || d.by === s.me));
-  return `${isReferred(p) ? `<p class="note in">${CONDITIONS[p.condition].say}${CONDITIONS[p.condition].source ? ` ${source(CONDITIONS[p.condition].source)}` : ''} You can still browse, but we won’t pick meals for you.</p>` : ''}
+  return `${isReferred(p) ? `<p class="note in">${CONDITIONS[p.condition].say}${CONDITIONS[p.condition].source ? ` ${source(CONDITIONS[p.condition].source)}` : ''} You can still browse, but we won’t pick meals for you.</p>` : '<button class="planme" data-do="plan"><span><b>Plan my week</b><small>Meals that fit your health, time and budget</small></span>' + icon(I.right, 26) + '</button>'}
 ${lane(s, 'Cooking this week', planned)}${lane(s, title, mine)}
 ${lane(s, '40 minutes or less', ok.filter((d) => d.time && d.time <= Math.min(40, p.time)), { chips: ['quick'] })}
 ${lane(s, 'Filipino favorites', ok.filter((d) => d.c === 'Filipino'), { cuisine: 'Filipino' })}
@@ -60,7 +60,7 @@ export function mealView(s) {
   const bare = lines.filter((l) => !l.item.price), out = lines.filter((l) => l.item.out && l.item.price), added = t.meals[d.id] === n && lines.every((l) => (t.basket[l.id]?.qty ?? 0) >= l.packs);
   const gap = vegGap(d, a), veg = SIDE_VEG.filter((v) => !clashes(v, p).length), pick = a.veg?.id ?? s.vegPick ?? (['Filipino', 'East Asian', 'Thai'].includes(d.c) ? 'pechay' : 'repolyo');
   const have = foodsIn(d).filter((f) => STAPLES.includes(f)).map((f) => ITEM[f].name.replace(/^Datu Puti |, well-milled/g, '').toLowerCase());
-  return `<div class="top det">${`<button type="button" class="bk" data-do="back">${icon(I.left, 20)}All meals</button>`}<div class="dish"><div id="plate">${plate(sh)}</div></div></div>
+  return `<div class="top det">${`<button type="button" class="bk" data-do="back">${icon(I.left, 20)}${s.via === 'plan' ? 'Your plan' : 'All meals'}</button>`}<div class="dish"><div id="plate">${plate(sh)}</div></div></div>
 <div class="pad info"><h1>${esc(d.name)}</h1><p class="mut">${[d.c, ...mains(d)].filter(Boolean).join(', ')}. ${d.own ? 'Your recipe' : link(d.src === 'NIH' ? NIH : FNRI, `${d.src} recipe, page ${d.p}`)}</p>
 <div class="key">${[['veg', 'Vegetables'], ['pro', 'Protein'], ['car', 'Rice and carbs']].map(([c, l], i) => `<div><b>${pc[i]}%</b><small><i class="${c}"></i>${l}</small></div>`).join('')}</div>
 ${no.length ? `<div class="note"><b>This doesn’t suit you</b>${no.map((x) => `<br>${x}`).join('')}</div>` : ''}
@@ -71,7 +71,7 @@ ${gap && !isReferred(p) && !no.length ? `<div class="fix">${a.veg ? `<p><b>${a.v
 ${d.r ? `<div class="seg" role="group" aria-label="Cups of rice"><span>Rice</span>${[[0, 'None'], [0.5, '½ cup'], [1, '1 cup']].map(([v, l]) => `<button data-do="rice" data-v="${v}" aria-pressed="${a.rice === v}">${l}</button>`).join('')}</div>` : ''}</div>
 <button class="btn" ${added ? 'data-do="tab" data-tab="basket"' : 'data-do="addmeal"'}>${added ? 'See your basket' : `Add ingredients, ${whole(cost)}`}</button>
 ${bare.length ? `<p class="fine">Not counting ${list(bare.map((l) => l.item.name.toLowerCase()))}, which ${bare.length > 1 ? 'have' : 'has'} no verified price yet.</p>` : ''}${out.length ? `<p class="fine">Sold out at ${esc(storeOf(s).name)}: ${list(out.map((l) => l.item.name.toLowerCase()))}.</p>` : ''}
-<div class="links"><button class="link" data-do="sheet" data-sheet="cook">Nutrition and steps</button>${d.own ? '<button class="link" data-do="editrecipe">Edit recipe</button>' : ''}</div>
+<div class="links"><button class="link" data-do="sheet" data-sheet="cook">Nutrition and steps</button><button class="link" data-do="ate">I ate this</button>${d.own ? '<button class="link" data-do="editrecipe">Edit recipe</button>' : ''}</div>
 <h2>Ingredients</h2><ul class="lst">${lines.map((l) => `<li><button class="info" data-do="item" data-id="${l.id}">${l.item.name}</button><span class="mut">${l.packs > 1 ? `${l.packs} × ` : ''}${l.item.size}</span></li>`).join('')}
 ${have.length ? `<li class="mut">Usually at home: ${have.join(', ')}</li>` : ''}${d.also ? `<li class="mut">Also needed: ${d.also}</li>` : ''}</ul></div>`;
 }
