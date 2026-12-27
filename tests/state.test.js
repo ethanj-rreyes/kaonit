@@ -43,3 +43,11 @@ test('consulting is optional, and leaving the household ends it', () => {
   assert.equal(actions.removeMember(s, 'marco').consult, null);
   assert.equal(actions.reply(demoState(), 'hello').consult, null, 'no reply without a question');
 });
+
+test('a store account edits its own shelves, not the store a household shops at', () => {
+  const s = actions.setItem(actions.signIn(demoState(), 'store', 'kanto'), 'egg', { price: 1 });
+  const price = (id) => s.stores.find((x) => x.id === id).items.find((i) => i.id === 'egg').price;
+  assert.equal(price('kanto'), 1);
+  assert.equal(price('sunrise'), demoState().stores[0].items.find((i) => i.id === 'egg').price);
+  assert.equal(s.storeId, 'sunrise');
+});
