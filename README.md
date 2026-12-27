@@ -19,7 +19,7 @@ It opens in a phone frame. "Wide view" in the header switches to the desktop lay
 **Demo story**
 1. **Household:** Trisha and Marco share one budget. Same tinola, two portions. Switch "Viewing as" to Marco to see his private, sourced reason.
 2. **Basket:** malunggay is out of stock. Swap it for something that still suits both, or add it by hand.
-3. **Dietitian, optional:** if Marco is unsure, he sends a question with his plan attached. The dietitian replies, swaps an item or marks a meal okay. Shopping never waits for this.
+3. **Ask, optional:** if Marco wants a second opinion, he sends a question with his plan attached. The dietitian replies and can suggest swaps, which Marco tries or skips. Shopping never waits for this.
 4. **Store:** see which wanted items are missing, set a bundle, paste a catalog.
 
 "Reset the demo" in the footer restores the start.
