@@ -1,2 +1,0 @@
-// The mark is a plate: half vegetables, a quarter protein, a quarter carbs. It does not depend on the name.
-export const mark = (size = 28) => `<svg class="mark" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true"><path class="p-veg" d="M47 8.1A42 42 0 0 0 47 91.9Z"/><path class="p-protein" d="M53 8.1A42 42 0 0 1 91.9 47H53Z"/><path class="m-carb" d="M53 53H91.9A42 42 0 0 1 53 91.9Z"/></svg>`;
