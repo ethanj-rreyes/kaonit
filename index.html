@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kasalo healthy basket</title>
+<meta name="claude:search" content="A working app prototype that turns healthy Filipino recipes into a grocery basket for a household sharing one budget. People see a portioned plate for each person and the source behind every suggestion, then switch to a store view to manage a catalog and to a dietitian view to review meals. Deep leaf green with illustrated plates. A meal planner and shopping list.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Figtree:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="wrap bar"><b class="logo" data-app-name>Kasalo</b>
+  <div class="roles" role="group" aria-label="Switch user"><button type="button" data-role="household" data-act="role" data-args='["household"]'>Household</button><button type="button" data-role="store" data-act="role" data-args='["store"]'>Store</button><button type="button" data-role="dietitian" data-act="role" data-args='["dietitian"]'>Dietitian</button></div></div></header>
+<main id="main"></main>
+<footer><div class="wrap"><p><b data-app-name>Kasalo</b>. <span data-app-tagline></span></p><p>People, stores, prices and dietitian reviews are samples. Nutrition values are from the USDA nutrient database (SR28), and health rules link to CDC and NIDDK. This app supports care from your doctor or dietitian and does not diagnose or replace it.</p><button type="button" class="btn quiet" data-act="reset" data-args="[]">Reset the demo</button></div></footer>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
