@@ -1,7 +1,7 @@
 {
-  "name": "household-healthy-basket",
-  "version": "1.0.0",
-  "description": "Turns healthy recipes into a store basket a household can afford, with a source for every reason.",
+  "name": "kasalo",
+  "version": "2.0.0",
+  "description": "Food that fits your health, your day and your budget, from a real recipe to a priced basket.",
   "type": "module",
   "license": "MIT",
   "scripts": {
