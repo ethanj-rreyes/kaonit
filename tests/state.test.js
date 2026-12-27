@@ -11,17 +11,19 @@ test('actions never change the state they are given', () => {
   assert.equal(JSON.stringify(s), before);
 });
 
-test('changing a reviewed meal cancels only that review', () => {
-  let s = actions.review(demoState(), 'tinola', { status: 'approved' });
-  s = actions.review(s, 'tokwa', { status: 'approved' });
-  s = actions.swap(s, 'tinola', 'malunggay', 'pechay');
-  assert.deepEqual(Object.keys(s.reviews), ['tokwa']);
+test('a dietitian\'s idea changes nothing until the household accepts it', () => {
+  const asked = actions.suggest(actions.ask(demoState(), 'marco', 'Okay?'), 'tinola', 'malunggay', 'pechay');
+  assert.deepEqual(asked.swaps, {});
+  const skipped = actions.answerIdea(asked, 'tinola', 'malunggay', false);
+  assert.deepEqual([skipped.swaps, skipped.consult.ideas], [{}, []]);
+  const tried = actions.answerIdea(asked, 'tinola', 'malunggay', true);
+  assert.deepEqual([tried.swaps.tinola, tried.consult.ideas], [{ malunggay: 'pechay' }, []]);
 });
 
-test('changing a person cancels every review, changing the budget does not', () => {
-  const s = actions.review(demoState(), 'tinola', { status: 'approved' });
-  assert.deepEqual(actions.setMember(s, 'marco', { activity: 'active' }).reviews, {});
-  assert.equal(actions.setBudget(s, 2500).reviews.tinola.status, 'approved');
+test('a newer idea for the same ingredient replaces the older one', () => {
+  let s = actions.suggest(actions.ask(demoState(), 'marco', 'Okay?'), 'tinola', 'malunggay', 'pechay');
+  s = actions.suggest(s, 'tinola', 'malunggay', 'kangkong');
+  assert.deepEqual(s.consult.ideas.map((i) => i.to), ['kangkong']);
 });
 
 test('a household always keeps one person, and a valid viewer', () => {

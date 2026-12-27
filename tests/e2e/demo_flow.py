@@ -8,7 +8,7 @@ URL = 'http://localhost:8123/'
 
 def run(page):
     text = lambda: page.inner_text('main')
-    tab = lambda name: page.click(f'.tabs >> text={name}')
+    tab = lambda name: page.click(f'.tabs >> text="{name}"')
     role = lambda name: page.click(f'[data-role={name}]')
 
     # Opens as a phone app, with tabs at the bottom of the screen
@@ -37,18 +37,20 @@ def run(page):
     # Consulting is optional: nothing to see until Marco asks, then he gets the reply
     role('dietitian')
     assert 'No open questions' in text()
-    role('household'); tab('Meals')
-    page.click('text=Not sure? Ask a dietitian')
-    page.fill('#q', 'Does this week look okay for me?')
-    page.click('text=Send question')
+    role('household'); tab('Ask')
+    page.click('text=Does this week look balanced?')
+    page.click('.app >> text="Send"')
     role('dietitian')
     assert 'Marco asks' in text()
     page.fill('#reply', 'Yes, your carbs are steady.')
     page.click('text=Send reply')
-    page.click('section:has(#nt-tokwa) >> text=Mark as okay')
-    role('household'); tab('Basket')
-    assert 'your carbs are steady' in text()
-    page.click('.viewer >> text=Trisha')
+    page.select_option('#sw-tokwa', 'karot>sayote')
+    role('household')
+    assert 'your carbs are steady' in text() and 'Ideas to try' in text()
+    page.click('text=Try it')
+    tab('Basket')
+    assert 'instead of karot' in text()
+    tab('Ask'); page.click('.viewer >> text=Trisha')
     assert 'your carbs are steady' not in text()
 
     # Store imports a catalog, and it survives a reload

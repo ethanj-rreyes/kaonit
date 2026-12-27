@@ -7,7 +7,7 @@ import { storeView } from '../src/ui/storeView.js';
 import { dietitianView } from '../src/ui/dietitian.js';
 
 const LEAK = /diabet|plate method|cdc\.gov/i;
-const TABS = ['meals', 'basket', 'home'];
+const TABS = ['meals', 'basket', 'ask', 'home'];
 // The condition menu lists every option for the viewer's own profile, so it is removed before checking.
 const text = (html) => html.replace(/<select id="cond-[\s\S]*?<\/select>/g, '');
 
@@ -15,8 +15,8 @@ test('Trisha sees no sign of Marco\'s condition on any tab', () => {
   for (const tab of TABS) assert.doesNotMatch(text(householdView(actions.set(demoState(), { tab, viewer: 'trisha' }))), LEAK, tab);
 });
 
-test('meals never carry a warning that no dietitian has checked them', () => {
-  assert.doesNotMatch(householdView(demoState()), /not yet checked|waiting for review/i);
+test('meals and basket never push a dietitian check', () => {
+  for (const tab of ['meals', 'basket']) assert.doesNotMatch(householdView(actions.set(demoState(), { tab })), /dietitian/i, tab);
 });
 
 test('Marco sees his own reason with its source', () => {
@@ -38,14 +38,13 @@ test('asking shares only the asker\'s health details', () => {
 
 test('a question and its replies stay private to the person who asked', () => {
   let s = actions.reply(actions.ask(demoState(), 'marco', 'Is this okay for diabetes?'), 'Your carbs look steady.');
-  s = actions.set(actions.review(s, 'tinola', { status: 'okay', note: 'Good for diabetes' }), { viewer: 'trisha' });
+  s = actions.set(s, { viewer: 'trisha' });
   for (const tab of TABS) assert.doesNotMatch(text(householdView(actions.set(s, { tab }))), /diabetes|carbs look/i, tab);
-  assert.match(householdView(actions.set(s, { tab: 'basket', viewer: 'marco' })), /Your carbs look steady/);
+  assert.match(householdView(actions.set(s, { tab: 'ask', viewer: 'marco' })), /Your carbs look steady/);
 });
 
 test('typed names and notes cannot inject markup', () => {
   let s = actions.addMember(demoState(), '<img src=x onerror=alert(1)>');
-  s = actions.review(s, 'tinola', { status: 'okay', note: '<script>bad()</script>' });
   s = actions.reply(actions.ask(s, 'trisha', '<script>q()</script>'), '<script>r()</script>');
   for (const html of [...TABS.map((tab) => householdView(actions.set(s, { tab }))), dietitianView(s)]) assert.doesNotMatch(html, /<img src=x|<script>/);
 });
