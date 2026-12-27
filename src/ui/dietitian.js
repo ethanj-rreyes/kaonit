@@ -16,8 +16,7 @@ export function dietitianView(s) {
   const facts = [asker.condition === 'none' ? 'No condition listed' : c.label, GOAL_LABELS[asker.goal], asker.allergies.length && `Allergic to ${asker.allergies.join(', ')}`].filter(Boolean);
   const others = h.members.length - 1;
   return `<section class="band split even"><div><h1>${esc(asker.name)} asks</h1><p class="question">${esc(s.consult.question)}</p>
-      <form data-submit="reply" data-args="[]"><label for="reply">Your reply</label><textarea id="reply" name="reply" rows="3" maxlength="400" required>${esc(s.consult.reply)}</textarea><button class="btn main">${s.consult.reply ? 'Update reply' : 'Send reply'}</button></form>
-      <p class="fine">Simulated for this demo. No real dietitian is replying.</p></div>
+      <form data-submit="reply" data-args="[]"><label for="reply">Your reply</label><textarea id="reply" name="reply" rows="3" maxlength="400" required>${esc(s.consult.reply)}</textarea><button class="btn main">${s.consult.reply ? 'Update reply' : 'Send reply'}</button></form></div>
     <div><h2>About ${esc(asker.name)}</h2><ul class="list">${facts.map((f) => `<li>${esc(f)}</li>`).join('')}<li>${ids.length ? `${peso(buildBasket(basketInput(s)).total)} basket on a ${peso(h.budget)} budget` : 'No meals planned yet'}</li></ul>
       ${asker.condition === 'none' ? '' : `<p class="note"><b>${c.mode === 'refer' ? 'The app made no plan for this' : 'Rule the app applied'}</b>${esc(c.rule)}${sourceLink(c.source)}</p>`}
       ${others ? `<p class="status">${icon('lock', 16)}Shares meals with ${others} other${others > 1 ? 's' : ''}, whose health details are not shown</p>` : ''}

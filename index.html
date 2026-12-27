@@ -3,24 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kasalo healthy basket</title>
-<meta name="claude:search" content="A working app prototype that turns healthy Filipino recipes into a grocery basket for a household sharing one budget. People see a portioned plate for each person and the source behind every suggestion, can ask a dietitian for a second opinion, and can switch to a store view to manage a catalog. It opens in a phone frame with bottom tabs and has a wide layout too. Plain off-white or near-black, one green accent, thin rules and plates drawn as charts. A meal planner and shopping list.">
+<title>Kasalo</title>
+<meta name="claude:search" content="A meal planning app that turns healthy Filipino recipes into a grocery basket for a household sharing one budget. People sign in, see this week\'s meals, a portioned plate for each person and the reason for every suggestion, and can ask a dietitian. Stores and dietitians have their own accounts. A phone app with bottom tabs, off-white or near-black with one green accent.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%231c6b40' d='M47 8.1A42 42 0 0 0 47 91.9Z'/%3E%3Cpath fill='%23161616' d='M53 8.1A42 42 0 0 1 91.9 47H53Z'/%3E%3Cpath fill='%23b4b2ab' d='M53 53H91.9A42 42 0 0 1 53 91.9Z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body data-view="phone">
-<header><div class="wrap bar"><b class="logo" data-app-name>Kasalo</b>
-  <div class="roles" role="group" aria-label="Switch user"><button type="button" data-role="household" data-act="role" data-args='["household"]'><span data-icon="users-round"></span>Household</button><button type="button" data-role="store" data-act="role" data-args='["store"]'><span data-icon="store"></span>Store</button><button type="button" data-role="dietitian" data-act="role" data-args='["dietitian"]'><span data-icon="clipboard-check"></span>Dietitian</button></div>
-  <button type="button" class="view" id="view" data-act="view" data-args="[]"></button></div></header>
-<div class="stage">
-  <section class="guide"><h2>Walk through it</h2><ol><li>Tap <b>Marco</b> to see why this meal suits him.</li><li>Open <b>Basket</b> and replace the missing malunggay.</li><li>Want a second opinion? Use <b>Ask</b>, then reply as the <b>Dietitian</b>.</li><li>Switch to <b>Store</b> to see what shoppers want.</li></ol></section>
-  <div class="app"><div class="scroll" id="scroll" tabindex="-1">
-    <main id="main"><div class="skeleton" role="status" aria-label="Loading"><i style="width:60%;height:32px"></i><i style="width:40%"></i><i style="height:120px;width:100%"></i><i style="width:90%"></i><i style="width:75%"></i></div></main>
-    <noscript><section class="band"><h1>This page needs JavaScript</h1><p>Turn it on in your browser settings, then reload.</p></section></noscript>
-    <footer><div class="wrap"><p><b data-app-name>Kasalo</b>. <span data-app-tagline></span></p><p>People, stores, prices and dietitian replies are samples. Nutrition values are from the USDA nutrient database (SR28), and health rules link to CDC and NIDDK. This app supports care from your doctor or dietitian and does not diagnose or replace it.</p><button type="button" class="btn" data-act="reset" data-args="[]"><span data-icon="rotate-ccw"></span>Reset the demo</button></div></footer>
-  </div></div>
-</div>
+<body data-frame="phone">
+<div class="app"><header id="bar"></header>
+  <div class="scroll" id="scroll" tabindex="-1"><main id="main"><div class="skeleton" role="status" aria-label="Loading"><i style="width:60%;height:32px"></i><i style="width:40%"></i><i style="height:120px;width:100%"></i><i style="width:90%"></i><i style="width:75%"></i></div></main><noscript><section class="band"><h1>This page needs JavaScript</h1><p>Turn it on in your browser settings, then reload.</p></section></noscript></div>
+  <nav id="tabs" class="tabs" aria-label="Main"></nav><div id="sheet"></div></div>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

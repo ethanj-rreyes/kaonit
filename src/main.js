@@ -6,27 +6,29 @@ import { householdView } from './ui/household.js';
 import { storeView } from './ui/storeView.js';
 import { dietitianView } from './ui/dietitian.js';
 import { food } from './ui/dom.js';
-import { icon } from './ui/icons.js';
+import { menu, tabBar, topBar, welcome } from './ui/shell.js';
 
 const VIEWS = { household: householdView, store: storeView, dietitian: dietitianView };
-const main = document.getElementById('main');
+const $ = (id) => document.getElementById(id);
+const main = $('main');
+let menuOpen = false;
 let state = load();
 
 const toggle = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 const member = (id) => state.household.members.find((m) => m.id === id);
-const toTop = () => { document.getElementById('scroll').scrollTo(0, 0); scrollTo(0, 0); };
+const toTop = () => { $('scroll').scrollTo(0, 0); scrollTo(0, 0); };
 const go = (patch) => { update(actions.set(state, patch)); toTop(); };
 
 const CLICK = {
-  role: (role) => go({ role, notice: '' }),
-  tab: (tab) => go({ tab }),
-  focus: (focus) => go({ focus }),
-  starter: (q) => { const box = document.getElementById('q'); box.value = q; box.focus(); },
+  signIn: (role, id) => { menuOpen = false; update(actions.signIn(state, role, id)); toTop(); },
+  signOut: () => { menuOpen = false; go({ signedIn: false }); },
+  menu: (on) => { menuOpen = on; draw(); (on ? $('sheet').querySelector('.icon-btn') : document.querySelector('.me'))?.focus(); },
+  tab: (tab) => go({ tab, open: null }),
+  open: (open) => go({ open }),
+  starter: (q) => { const box = $('q'); box.value = q; box.focus(); },
   answerIdea: (id, from, accept) => update(actions.answerIdea(state, id, from, accept)),
   endConsult: () => update(actions.endConsult(state)),
-  reset: () => { update({ ...demoState(), role: state.role, view: state.view }); toTop(); },
-  view: () => go({ view: state.view === 'phone' ? 'wide' : 'phone' }),
-  viewer: (viewer) => update(actions.set(state, { viewer })),
+  reset: () => { menuOpen = false; const { signedIn, role, viewer, storeAccount } = state, fresh = demoState(); const known = fresh.household.members.some((m) => m.id === viewer); update({ ...fresh, signedIn, role, storeAccount, viewer: known ? viewer : fresh.viewer }); toTop(); },
   cook: (id, n) => update(actions.cook(state, id, n)),
   have: (f) => update(actions.toggleHave(state, f)),
   swap: (id, from, to) => update(actions.swap(state, id, from, to)),
@@ -61,13 +63,15 @@ const SUBMIT = {
 function update(next) { state = next; save(state); draw(); }
 
 function draw() {
-  const focused = document.activeElement?.id;
-  document.body.dataset.view = state.view;
-  document.body.dataset.roleNow = state.role;
-  document.getElementById('view').innerHTML = state.view === 'phone' ? `${icon('monitor')}Wide view` : `${icon('smartphone')}Phone view`;
-  main.innerHTML = VIEWS[state.role](state);
-  document.querySelectorAll('[data-role]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.role === state.role)));
-  if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
+  const focused = document.activeElement?.id, on = state.signedIn;
+  // The household app is a phone app. Store and dietitian work at a desk, so they use the full window.
+  document.body.dataset.frame = on && state.role !== 'household' ? 'desk' : 'phone';
+  $('bar').innerHTML = on ? topBar(state) : '';
+  $('tabs').innerHTML = on ? tabBar(state) : '';
+  $('sheet').innerHTML = on && menuOpen ? menu(state) : '';
+  for (const id of ['bar', 'scroll', 'tabs']) $(id).inert = on && menuOpen;
+  main.innerHTML = on ? VIEWS[state.role](state) : welcome(state);
+  if (focused) $(focused)?.focus({ preventScroll: true });
 }
 
 const args = (el) => JSON.parse(el.dataset.args || '[]');
@@ -75,7 +79,6 @@ document.addEventListener('click', (e) => { const el = e.target.closest('[data-a
 document.addEventListener('change', (e) => { const el = e.target.closest('[data-change]'); if (el) CHANGE[el.dataset.change](el, ...args(el)); });
 document.addEventListener('submit', (e) => { const el = e.target.closest('[data-submit]'); if (el) { e.preventDefault(); SUBMIT[el.dataset.submit](new FormData(el), ...args(el)); } });
 
-document.querySelectorAll('[data-icon]').forEach((el) => { el.outerHTML = icon(el.dataset.icon); });
-document.querySelectorAll('[data-app-name]').forEach((el) => { el.textContent = APP.name; });
-document.querySelector('[data-app-tagline]').textContent = APP.tagline;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen) CLICK.menu(false); });
+document.title = APP.name;
 draw();

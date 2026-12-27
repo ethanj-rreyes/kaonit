@@ -3,14 +3,14 @@ import { STORES } from '../data/catalog.js';
 import { addSwap } from '../domain/basket.js';
 import { mergeCatalog } from '../domain/catalogImport.js';
 
-const KEY = 'household-basket-v1';
+const KEY = 'household-basket-v2';
 const copy = (x) => JSON.parse(JSON.stringify(x));
 
 export const newMember = (id, name) => ({ id, name, activity: 'usual', goal: 'none', allergies: [], condition: 'none', triggers: [] });
 
 export function demoState() {
   return {
-    view: 'phone', role: 'household', tab: 'meals', viewer: 'trisha', focus: 'tinola',
+    signedIn: false, role: 'household', tab: 'meals', viewer: 'trisha', open: null,
     household: {
       budget: 3000, maxMinutes: 40, tools: ['stove', 'rice cooker'],
       members: [
@@ -18,18 +18,21 @@ export function demoState() {
         { ...newMember('marco', 'Marco'), condition: 'diabetes' },
       ],
     },
-    storeId: 'sunrise', stores: copy(STORES),
+    storeId: 'sunrise', storeAccount: 'sunrise', stores: copy(STORES),
     plan: { tinola: 2, tokwa: 2, tilapia: 1 }, swaps: {}, have: ['oil', 'patis', 'toyo'],
     bundles: { sunrise: { tilapia: 20 } }, consult: null, notice: '',
   };
 }
 
 const omit = (obj, key) => Object.fromEntries(Object.entries(obj).filter(([k]) => k !== key));
-const editStore = (s, fn) => ({ ...s, stores: s.stores.map((x) => (x.id === s.storeId ? { ...x, items: fn(x.items) } : x)) });
+const activeStore = (s) => (s.role === 'store' ? s.storeAccount : s.storeId);
+const editStore = (s, fn) => ({ ...s, stores: s.stores.map((x) => (x.id === activeStore(s) ? { ...x, items: fn(x.items) } : x)) });
 const editHousehold = (s, patch) => ({ ...s, household: { ...s.household, ...patch } });
 
 export const actions = {
   set: (s, patch) => ({ ...s, ...patch }),
+  // A store account works on its own shelves, so signing in also points the store screen at them.
+  signIn: (s, role, id) => ({ ...s, signedIn: true, role, tab: 'meals', open: null, notice: '', ...(role === 'household' && { viewer: id }), ...(role === 'store' && { storeAccount: id }) }),
   setHousehold: editHousehold,
   setBudget: (s, budget) => ({ ...s, household: { ...s.household, budget: Math.max(0, Number(budget) || 0) } }),
   setMember: (s, id, patch) => editHousehold(s, { members: s.household.members.map((m) => (m.id === id ? { ...m, ...patch } : m)) }),
@@ -57,8 +60,8 @@ export const actions = {
   setItem: (s, itemId, patch) => editStore(s, (items) => items.map((i) => (i.id === itemId ? { ...i, ...patch } : i))),
   addItems: (s, incoming) => editStore(s, (items) => mergeCatalog(items, incoming)),
   setBundle: (s, id, off) => {
-    const mine = s.bundles[s.storeId] ?? {};
-    return { ...s, bundles: { ...s.bundles, [s.storeId]: off > 0 ? { ...mine, [id]: off } : omit(mine, id) } };
+    const at = activeStore(s), mine = s.bundles[at] ?? {};
+    return { ...s, bundles: { ...s.bundles, [at]: off > 0 ? { ...mine, [id]: off } : omit(mine, id) } };
   },
 };
 
