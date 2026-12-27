@@ -40,7 +40,7 @@ ${p.age === '13' && p.condition !== 'none' ? '<p class="note">Go through this wi
   },
   day: (p) => `<fieldset><legend>How long do you have to cook?</legend>${picks('time', 'radio', TIMES, p.time)}</fieldset>`,
   budget: (p, s) => `<label class="fld" for="budget">Weekly food budget</label><div class="money"><span>₱</span><input id="budget" name="budget" type="number" inputmode="numeric" min="50" max="100000" step="50" value="${p.budget}" aria-describedby="e-budget"></div><p class="err" id="e-budget" aria-live="polite"></p>
-<fieldset><legend>Where do you shop?</legend>${picks('store', 'radio', [['ref', 'Public market and SRP prices'], [s.grocer.id, `${esc(s.grocer.name)} (sample store)`]], p.store)}</fieldset>`,
+<fieldset><legend>Where do you shop?</legend>${picks('store', 'radio', [['ref', 'Metro Manila market and SRP prices'], [s.grocer.id, `${esc(s.grocer.name)} (sample store)`]], p.store)}</fieldset>`,
 };
 export const STEPS = [
   { title: 'First, about you', body: (p) => `<label class="fld" for="name">Name</label><input id="name" name="name" maxlength="30" autocomplete="off" value="${esc(p.name)}" aria-describedby="e-name"><p class="err" id="e-name" aria-live="polite"></p><fieldset><legend>Age</legend>${picks('age', 'radio', [['13', '13 to 17'], ['18', '18 or older']], p.age)}</fieldset>` },

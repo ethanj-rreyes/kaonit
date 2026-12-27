@@ -59,6 +59,7 @@ Cooking steps are shortened in our own words, and every recipe links to the orig
 ## Known limits
 
 - The plate method describes space on a plate. The app estimates it by weight.
+- Fresh food, rice and oil prices are for Metro Manila only. Brand prices are national suggested prices. The app does not ask where you live.
 - Items with no official price say so and are left out of totals.
 - DOST-FNRI recipes don't list sodium or fiber, so the app says that instead of guessing.
 - Open Food Facts is filled in by volunteers and can be out of date. Check the pack.
