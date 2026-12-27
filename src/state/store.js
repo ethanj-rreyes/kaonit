@@ -10,7 +10,7 @@ const omit = (o, k) => Object.fromEntries(Object.entries(o).filter(([x]) => x !=
 export const fresh = () => copy({
   role: null, me: null, screen: 'role', tab: 'meals', open: null, sheet: null, draft: null, step: 0,
   people: PEOPLE, tables: TABLES, grocer: GROCER, own: [], asks: [], adjust: {}, servings: {},
-  meal: { q: '', cuisine: 'All', main: '', sort: '', chips: [], all: false }, shop: { q: '', aisle: 'All', sort: '', max: '' },
+  meal: { q: '', cuisine: 'All', main: '', sort: '', chips: [], all: false }, shop: { q: '', aisle: 'All', sort: '', max: '', picked: false },
   desk: { tab: 'products', q: '', open: null, report: null },
 });
 

@@ -3,12 +3,11 @@ import { APP } from '../config.js';
 import { ALLERGENS } from '../data/items.js';
 import { CONDITIONS, SOURCES, TRIGGERS } from '../data/rules.js';
 import { AVOID, GOALS } from '../domain/fit.js';
-import { I, TAB, icon } from './icons.js';
+import { I, icon, tabIcon } from './icons.js';
 import { esc, picks, source, whole } from './html.js';
 import { plate } from './plate.js';
 
 const mark = `<div class="logo">${plate([0.5, 0.25, 0.25])}<b>${APP.name}</b></div>`;
-const tabIcon = (k) => `<svg class="ti" viewBox="0 0 28 28" aria-hidden="true">${TAB[k]}</svg>`;
 export const back = (label = 'Back') => `<button type="button" class="bk" data-do="back">${icon(I.left, 20)}${label}</button>`;
 
 export const opening = () => `<div id="open" aria-hidden="true">${plate([0.5, 0.25, 0.25])}<p>${APP.name}</p></div>`;
@@ -39,8 +38,7 @@ ${p.age === '13' && p.condition !== 'none' ? '<p class="note">Go through this wi
 <p class="fine">Only you can see this. Friends and stores can’t.</p>`;
   },
   day: (p) => `<fieldset><legend>How long do you have to cook?</legend>${picks('time', 'radio', TIMES, p.time)}</fieldset>`,
-  budget: (p, s) => `<label class="fld" for="budget">Weekly food budget</label><div class="money"><span>₱</span><input id="budget" name="budget" type="number" inputmode="numeric" min="50" max="100000" step="50" value="${p.budget}" aria-describedby="e-budget"></div><p class="err" id="e-budget" aria-live="polite"></p>
-<fieldset><legend>Where do you shop?</legend>${picks('store', 'radio', [['ref', 'Metro Manila market and SRP prices'], [s.grocer.id, `${esc(s.grocer.name)} (sample store)`]], p.store)}</fieldset>`,
+  budget: (p) => `<label class="fld" for="budget">Weekly food budget</label><div class="money"><span>₱</span><input id="budget" name="budget" type="number" inputmode="numeric" min="50" max="100000" step="50" value="${p.budget}" aria-describedby="e-budget"></div><p class="err" id="e-budget" aria-live="polite"></p>`,
 };
 export const STEPS = [
   { title: 'First, about you', body: (p) => `<label class="fld" for="name">Name</label><input id="name" name="name" maxlength="30" autocomplete="off" value="${esc(p.name)}" aria-describedby="e-name"><p class="err" id="e-name" aria-live="polite"></p><fieldset><legend>Age</legend>${picks('age', 'radio', [['13', '13 to 17'], ['18', '18 or older']], p.age)}</fieldset>` },

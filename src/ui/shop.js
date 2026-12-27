@@ -3,7 +3,9 @@ import { SALE, USDA } from '../data/foods.js';
 import { AISLES, ALLERGENS, ITEM } from '../data/items.js';
 import { LABEL } from '../data/labels.js';
 import { SORTS, clashes, find, isBestPrice, nutrition, per100, searchItems, shelf, similar } from '../domain/catalog.js';
+import { bill } from '../domain/basket.js';
 import { me, storeOf, table } from '../state/store.js';
+import { tabIcon } from './icons.js';
 import { PRICE_SOURCE, count, esc, link, list, num, peso, select, source, whole } from './html.js';
 
 export const priceText = (i) => (!i.price ? 'Add' : i.per && !/100|liter/.test(i.unit) ? whole(i.price) : peso(i.price));
@@ -35,9 +37,20 @@ export function shopResults(s) {
 }
 const front = (s) => `<div class="aisles">${AISLES.map((a) => `<button data-do="aisle" data-v="${a}"><b>${a}</b><small>${shelf(storeOf(s)).filter((i) => i.aisle === a).length} items</small></button>`).join('')}</div>`;
 
+/** First stop in the shop: choose where, and see what your basket costs there. */
+function whichShop(s) {
+  const t = table(s), filled = Object.keys(t.basket).length > 0, here = me(s).store;
+  const shops = [['ref', null, 'Metro Manila market', 'Market and suggested retail prices'], [s.grocer.id, s.grocer, esc(s.grocer.name), 'Sample store']];
+  return `<div class="start"><h1>Where are you shopping?</h1>${shops.map(([id, store, name, about]) => {
+    const b = bill(t, shelf(store), store?.deals);
+    return `<button class="role" data-do="pickshop" data-id="${id}" ${s.shop.asked && here === id ? 'aria-current="true"' : ''}>${tabIcon('shop')}<span><b>${name}</b><small>${about}</small>${filled ? `<small class="cost">Your basket: ${peso(+b.total.toFixed(2))}${b.gaps ? `, ${count(b.gaps, 'item')} without a price` : ''}</small>` : ''}</span></button>`;
+  }).join('')}</div>`;
+}
+
 export function shopView(s) {
+  if (!s.shop.picked) return whichShop(s);
   const f = s.shop, store = storeOf(s), home = f.aisle === 'All' && !f.q && !f.sort && !f.max;
-  return `<div class="top stick"><h1>Shop</h1><input type="search" id="q" data-find="shop" aria-label="Search food and drinks" placeholder="Search food and drinks" value="${esc(f.q)}">
+  return `<div class="top stick"><div class="hd"><h1>${store ? esc(store.name) : 'Metro Manila market'}</h1><button class="link" data-do="changeshop">Change shop</button></div><input type="search" id="q" data-find="shop" aria-label="Search food and drinks" placeholder="Search food and drinks" value="${esc(f.q)}">
 <div class="tabs2" role="group" aria-label="Aisle">${['All', ...AISLES].map((a) => `<button data-do="aisle" data-v="${a}" aria-pressed="${!f.q && f.aisle === a}">${a}</button>`).join('')}</div></div>
 <div class="two">${select('s-sort', 'shop.sort', Object.entries(SORTS).map(([k, v]) => [k, v.label]), f.sort, 'Sort')}${select('s-max', 'shop.max', [['', 'Any price'], ['25', 'Under ₱25'], ['50', 'Under ₱50'], ['100', 'Under ₱100']], f.max, 'Price')}</div>
 ${home ? front(s) : ''}<div id="results">${shopResults(s)}</div>

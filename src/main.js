@@ -137,7 +137,9 @@ const DO = {
     update(actions.addMeal(s, m.id, lines)); say('Ingredients added to your basket');
   },
   aisle: (d) => { update({ ...s, shop: { ...s.shop, aisle: d.v, q: '' } }); main.scrollTop = 0; $(`.tabs2 [data-v="${d.v}"]`).scrollIntoView({ inline: 'center', block: 'nearest' }); },
-  clearshop: () => update({ ...s, shop: fresh().shop }),
+  clearshop: () => update({ ...s, shop: { ...fresh().shop, picked: true } }),
+  pickshop: (d) => { update({ ...actions.editMe(s, { store: d.id }), shop: { ...fresh().shop, picked: true } }); main.scrollTop = 0; main.focus({ preventScroll: true }); },
+  changeshop: () => { update(patch('shop', { picked: false, asked: true })); main.scrollTop = 0; main.focus({ preventScroll: true }); },
   plus: (d, el) => { if (s.tab !== 'basket') fly(d.id, (el.closest('.tag') ?? el).getBoundingClientRect()); qty(d.id, 1); },
   sub: (d) => qty(d.id, -1),
   got: (d) => update(actions.got(s, d.id)), cleargot: () => update(actions.clearGot(s)), cooked: (d) => update(actions.cooked(s, d.id)),
@@ -172,7 +174,7 @@ function field(el) {
   if (el.name === 'budget' && !(v >= 50)) { $('#e-budget').textContent = 'Enter at least ₱50'; return s; }
   return actions.editMe(s, { [el.name]: v });
 }
-const FIELD = ['age', 'goal', 'allergies', 'avoid', 'condition', 'medicine', 'triggers', 'time', 'store', 'name', 'budget', 'code'];
+const FIELD = ['age', 'goal', 'allergies', 'avoid', 'condition', 'medicine', 'triggers', 'time', 'name', 'budget', 'code'];
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (FIELD.includes(el.name)) { update(field(el), { quiet: ['name', 'code', 'budget'].includes(el.name) }); return; }

@@ -8,3 +8,4 @@ you:'<circle class="b" cx="14" cy="9" r="6"/><path class="a" d="M3 26C3 19 8 16 
 
 export const icon=(d,w=22)=>`<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 export const I={left:'M19 12H5M11 6l-6 6 6 6',right:'M5 12h14M13 6l6 6-6 6',plus:'M12 5v14M5 12h14',minus:'M5 12h14',x:'M6 6l12 12M18 6L6 18',check:'M5 13l5 5L20 7'};
+export const tabIcon = (k) => `<svg class="ti" viewBox="0 0 28 28" aria-hidden="true">${TAB[k]}</svg>`;

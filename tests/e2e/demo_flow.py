@@ -52,7 +52,7 @@ with sync_playwright() as p:
     shot('own-recipe'); page.click('#recipe .btn'); see('Lola’s <i>bowl</i>'); do('editrecipe'); do('delrecipe'); do('delrecipe')
 
     # Shop
-    tab('shop'); shot('shop'); page.select_option('#s-sort', 'protein'); shot('shop-sorted'); page.select_option('#s-sort', '')
+    tab('shop'); see('Where are you shopping?'); see('₱217.18'); shot('which-shop'); do('pickshop', id='grocer'); see('Kanto Grocer'); do('changeshop'); shot('change-shop'); do('pickshop', id='ref'); see('Metro Manila market'); shot('shop'); page.select_option('#s-sort', 'protein'); shot('shop-sorted'); page.select_option('#s-sort', '')
     page.fill('#q', 'milk'); page.click('#results [data-do=item][data-id=m1]'); see('Open Food Facts'); shot('product'); page.click('.pane [data-do=plus][data-id=m1]')
     expect(page.locator('.pane .tag.on').first).to_be_visible(); page.keyboard.press('Escape')
     page.fill('#q', ''); do('aisle', v='Fruit'); page.click('.prod [data-do=plus][data-id=banana]')
@@ -82,7 +82,7 @@ with sync_playwright() as p:
 
     # It all survives a reload, and Marco sees the reply
     page.reload(); see('Meal deals'); do('switch'); page.set_viewport_size({'width': 360, 'height': 720}); do('role', role='home'); do('signin', id='marco')
-    tab('shop'); page.fill('#q', 'mega'); see('Mega sardines'); tab('ask'); see('Try ratatouille'); shot('reply'); do('idea'); see('Chicken ratatouille')
+    tab('shop'); do('pickshop', id='grocer'); page.fill('#q', 'mega'); see('Mega sardines'); tab('ask'); see('Try ratatouille'); shot('reply'); do('idea'); see('Chicken ratatouille')
     tab('you'); do('switch'); do('back'); shot('start')
     assert not errors, errors
     print('demo flow passed')
