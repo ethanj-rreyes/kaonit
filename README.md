@@ -60,6 +60,7 @@ src/data/     foods, rules, recipes, sample stores
 src/domain/   portions, recommendations, basket, catalog import (pure functions)
 src/state/    actions that return new state, and browser saving
 src/ui/       screens that turn state into HTML
+brand/        logo files
 tests/        unit and privacy tests, plus a browser run of the demo
 tools/        rebuilds the nutrition data from USDA files
 ```
