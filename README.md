@@ -17,6 +17,8 @@ Open http://localhost:8000. Nothing to install or build. To host it, turn on Git
 | Start with | Try |
 |---|---|
 | **Plan meals, Marco** | Open Tinolang manok. Add the suggested pechay and watch the plate change. Add the ingredients, then open Basket. |
+| **Marco, Plan my week** | Get 3, 5 or 7 meals in one tap, swap any you don't like, and add them all to the basket. |
+| **Marco, You tab** | See what he has been eating: his average plate and nutrients over the last 7 days. |
 | **Plan meals, Trisha** | She shares Marco's basket but can't see his condition. |
 | **Plan meals, Paolo** | He is under 18, so calories are hidden and a guardian has to know before he asks a dietitian. |
 | **Create your profile** | Six short steps. Use friend code `KSL-482` to ask to join Marco and Trisha. |
@@ -36,6 +38,10 @@ Allergies come first, then foods you avoid, then your reflux triggers, then your
 | Acid reflux | Leaves out the triggers you pick | [NIDDK](https://www.niddk.nih.gov/health-information/digestive-diseases/acid-reflux-ger-gerd-adults/eating-diet-nutrition) |
 | Low blood sugar, irritable bowel, pregnancy, kidney disease, several conditions | No meal picks. Points to a professional | [CDC](https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html), [NIDDK](https://www.niddk.nih.gov/health-information/digestive-diseases/irritable-bowel-syndrome/eating-diet-nutrition) |
 
+**Plan my week** starts from the same order, then adds variety and keeps the whole basket inside the table's weekly budget at the chosen shop. It leaves out meals a tablemate can't eat, without saying who or why. It is a set of rules, not AI (`src/domain/plan.js`).
+
+**What you've been eating** averages the meals someone marks as eaten. It covers logged meals only, not a whole day of food. Each nutrient is averaged over the recipes that list it.
+
 The rules are fixed data in `src/data/rules.js`. No AI writes health advice, and a test fails if a rule has no source.
 
 ## Where the data comes from
@@ -53,7 +59,7 @@ Cooking steps are shortened in our own words, and every recipe links to the orig
 
 ## What is simulated
 
-- People, the grocer, its prices and the dietitian. No real dietitian has reviewed these meals.
+- People, the meals they've already eaten, the grocer, its prices and the dietitian. No real dietitian has reviewed these meals.
 - Accounts, friend codes and messages live in one browser. There is no server, password or live syncing.
 
 ## Known limits
@@ -69,7 +75,7 @@ Cooking steps are shortened in our own words, and every recipe links to the orig
 
 ```
 src/data/     foods, items, labels, recipes, rules, sample people
-src/domain/   catalog, meals, fit, basket, csv (pure functions)
+src/domain/   catalog, meals, fit, plan, diary, basket, csv (pure functions)
 src/state/    actions that return new state, and browser saving
 src/ui/       screens that turn state into HTML
 tests/        unit tests, plus a browser walk-through of the demo
