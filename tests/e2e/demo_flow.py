@@ -11,6 +11,13 @@ def run(page):
     tab = lambda name: page.click(f'.tabs >> text={name}')
     role = lambda name: page.click(f'[data-role={name}]')
 
+    # Opens as a phone app, with tabs at the bottom of the screen
+    screen, tabs = page.locator('.app').bounding_box(), page.locator('.tabs').bounding_box()
+    assert screen['width'] < 420 and tabs['y'] > screen['y'] + screen['height'] - 90
+    page.click('#view')
+    assert page.locator('.app').bounding_box()['width'] > 1000
+    page.click('#view')
+
     # Household: private reasons, a missing item, a cheaper swap
     assert 'plate method' not in text()
     page.click('.viewer >> text=Marco')
@@ -49,7 +56,8 @@ def run(page):
     page.set_viewport_size({'width': 390, 'height': 844})
     for name in ('store', 'dietitian', 'household'):
         role(name)
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), name
+        assert page.evaluate('''document.documentElement.scrollWidth <= innerWidth
+            && document.getElementById('scroll').scrollWidth <= document.getElementById('scroll').clientWidth'''), name
 
 server = subprocess.Popen([sys.executable, '-m', 'http.server', '8123', '-d', str(ROOT)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1)
