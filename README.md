@@ -1,9 +1,8 @@
 # KaOnIt
 
-**Healthy eating you can count on.**
+**Healthy eating you can count on.** The name joins *kaon* (eat) and "count on it".
 
-KaOnIt joins *kaon* (eat) and "count on it".
- KaOnIt turns "eat healthier" into a real meal, a priced basket and a reason you can check.
+KaOnIt turns "eat healthier" into a real meal, a priced basket and a reason you can check.
 
 It weighs your health, allergies, cooking time and weekly budget. You pick a meal, see how your plate compares with published guidance, fix it in one tap, and shop for exactly what it needs. If you want a second opinion, you can ask a dietitian and choose what they see.
 
