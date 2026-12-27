@@ -10,7 +10,7 @@ export const newMember = (id, name) => ({ id, name, activity: 'usual', goal: 'no
 
 export function demoState() {
   return {
-    role: 'household', tab: 'meals', viewer: 'trisha', focus: 'tinola',
+    view: 'phone', role: 'household', tab: 'meals', viewer: 'trisha', focus: 'tinola',
     household: {
       budget: 3000, maxMinutes: 40, tools: ['stove', 'rice cooker'],
       members: [

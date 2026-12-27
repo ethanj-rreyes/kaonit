@@ -3,16 +3,17 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.logo{font-family:"Baloo 2",Figtree,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
-h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:24px;margin-bottom:10px}h3{font-size:19px;margin:20px 0 6px}
+h1{font-size:clamp(30px,4.4cqw,48px)}h2{font-size:24px;margin-bottom:10px}h3{font-size:19px;margin:20px 0 6px}
 p{margin:6px 0 12px;max-width:68ch}ul,ol{margin:0;padding-left:20px}a{color:inherit}
 .wrap{max-width:1200px;margin-inline:auto}
-header,.leaf,.band,footer,.sub{padding-inline:max(16px,4vw)}
+header{padding-inline:max(16px,4vw)}.leaf,.band,footer,.sub{padding-inline:max(16px,4cqw)}
+.app{container:app/inline-size}
 header{background:var(--deep);color:#fff}.bar{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between;padding-block:10px}
 .logo{font-size:28px;color:var(--mango)}
 button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mango);outline-offset:2px}
 .roles{display:flex;background:#0002;border-radius:12px;padding:4px}.roles button{min-height:44px;padding:0 14px;border:0;border-radius:9px;background:none;color:#fff;font-weight:600}.roles [aria-pressed=true]{background:#fff;color:var(--deep)}
-.sub{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center;max-width:calc(1200px + 8vw);margin-inline:auto}
+.sub{display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center;max-width:calc(1200px + 8cqw);margin-inline:auto}
 .tabs{display:flex;gap:4px}.tabs button{min-height:52px;padding:0 14px;border:0;border-bottom:4px solid transparent;background:none;font-weight:600}.tabs [aria-current=page]{border-color:var(--act)}
 .viewer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--mut);padding-block:6px}
 .leaf{background:var(--leaf) repeating-linear-gradient(102deg,#0000 0 34px,#0b4d3166 34px 37px);color:#fff}
@@ -54,6 +55,23 @@ blockquote{margin:12px 0;padding:12px 16px;border-radius:10px;background:#fff;co
 .bars{display:grid;gap:8px}.bars div{display:flex;gap:10px;align-items:center}.bars span{flex:0 0 34%}.bars b{white-space:nowrap}.bars i{height:20px;background:var(--act);border-radius:4px}
 .fine,footer{font-size:14px}.notice{font-weight:600}
 footer{background:var(--deep);color:#fff;padding-block:24px}footer .btn.quiet{border-color:#ffffff80}
-@media(max-width:820px){.hero,.split,.split.even,.split.review{grid-template-columns:minmax(0,1fr)}.hero{padding-block:24px;gap:20px}}
-@media(max-width:560px){.left li{grid-template-columns:minmax(0,1fr)}.roles{width:100%}.roles button{flex:1;padding:0 6px}.plates{gap:12px}table{font-size:15px}.lines td input:not([type=checkbox]){width:72px}}
+@container app (max-width:820px){.hero,.split,.split.even,.split.review{grid-template-columns:minmax(0,1fr)}.hero{padding-block:24px;gap:20px}}
+@container app (max-width:560px){.lines td:nth-child(2){white-space:nowrap}.miss form{display:grid;grid-template-columns:minmax(0,1fr) 96px;max-width:260px}.miss form .btn{grid-column:1/-1}.bundles>div{display:grid;grid-template-columns:minmax(0,1fr) auto 84px;gap:10px;align-items:center}.bundles label{margin:0}.left li{grid-template-columns:minmax(0,1fr)}.plates{gap:12px}table{font-size:15px}.lines td input:not([type=checkbox]){width:72px}}
+/* Phone view: the app scrolls inside its own screen and the tabs sit at the thumb. */
+.view{min-height:44px;border:1.5px solid #ffffff80;border-radius:10px;background:none;color:#fff;padding:0 14px;font-weight:600}
+.guide{display:none}
+[data-view=phone] .app{position:relative;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+[data-view=phone] .scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;padding-bottom:64px;outline:0}
+[data-view=phone] .tabs{position:absolute;inset:auto 0 0;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+[data-view=phone] .tabs button{min-height:64px;border:0;border-top:4px solid transparent}[data-view=phone] .tabs [aria-current=page]{border-color:var(--act);color:var(--act)}
+[data-view=phone] .sub{padding-block:4px}
+[data-view=phone] .hero{padding-block:20px}[data-view=phone] .band{padding-block:26px}
+[data-view=phone] .cards{gap:10px}[data-view=phone] .card{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 10px}[data-view=phone] .open{flex:1 1 130px}[data-view=phone] .deal{order:3}
+@media(max-width:560px){body[data-view]{height:100dvh;display:flex;flex-direction:column}.stage{flex:1;min-height:0;display:flex}.app{flex:1}.view{display:none}.roles{width:100%}.roles button{flex:1;padding:0 6px}.bar{padding-block:6px}}
+@media(min-width:561px){
+[data-view=phone]{background:var(--leaf)}
+[data-view=phone] .stage{min-height:calc(100dvh - 72px);display:flex;gap:64px;align-items:center;justify-content:center;padding:20px;background:var(--leaf) repeating-linear-gradient(102deg,#0000 0 34px,#0b4d3166 34px 37px);color:#fff}
+[data-view=phone] .app{width:402px;height:min(844px,max(560px,calc(100dvh - 112px)));flex:none;color:var(--ink);border:11px solid #0b0f0d;border-radius:48px;box-shadow:0 0 0 2px #3f4a44,0 24px 50px #0216}
+[data-view=phone] .sub{padding-top:12px}}
+@media(min-width:900px){[data-view=phone] .guide{display:block;width:300px}.guide li{margin-bottom:14px;font-size:18px}.guide h2{font-size:32px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

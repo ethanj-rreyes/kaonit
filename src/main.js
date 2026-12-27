@@ -13,13 +13,15 @@ let state = load();
 
 const toggle = (list, x) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 const member = (id) => state.household.members.find((m) => m.id === id);
-const go = (patch) => { update(actions.set(state, patch)); scrollTo(0, 0); };
+const toTop = () => { document.getElementById('scroll').scrollTo(0, 0); scrollTo(0, 0); };
+const go = (patch) => { update(actions.set(state, patch)); toTop(); };
 
 const CLICK = {
   role: (role) => go({ role, notice: '' }),
   tab: (tab) => go({ tab }),
   focus: (focus) => go({ focus }),
-  reset: () => { update({ ...demoState(), role: state.role }); scrollTo(0, 0); },
+  reset: () => { update({ ...demoState(), role: state.role, view: state.view }); toTop(); },
+  view: () => go({ view: state.view === 'phone' ? 'wide' : 'phone' }),
   viewer: (viewer) => update(actions.set(state, { viewer })),
   cook: (id, n) => update(actions.cook(state, id, n)),
   have: (f) => update(actions.toggleHave(state, f)),
@@ -57,6 +59,8 @@ function update(next) { state = next; save(state); draw(); }
 
 function draw() {
   const focused = document.activeElement?.id;
+  document.body.dataset.view = state.view;
+  document.getElementById('view').textContent = state.view === 'phone' ? 'Wide view' : 'Phone view';
   main.innerHTML = VIEWS[state.role](state);
   document.querySelectorAll('[data-role]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.role === state.role)));
   if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
