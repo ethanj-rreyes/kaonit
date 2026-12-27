@@ -15,10 +15,8 @@ test('Trisha sees no sign of Marco\'s condition on any tab', () => {
   for (const tab of TABS) assert.doesNotMatch(text(householdView(actions.set(demoState(), { tab, viewer: 'trisha' }))), LEAK, tab);
 });
 
-test('the review badge looks the same whether or not anyone has a condition', () => {
-  const plain = actions.setMember(demoState(), 'marco', { condition: 'none' });
-  assert.match(householdView(demoState()), /Not yet checked by a dietitian/);
-  assert.match(householdView(plain), /Not yet checked by a dietitian/);
+test('meals never carry a warning that no dietitian has checked them', () => {
+  assert.doesNotMatch(householdView(demoState()), /not yet checked|waiting for review/i);
 });
 
 test('Marco sees his own reason with its source', () => {
@@ -29,13 +27,25 @@ test('the store never sees people or health details', () => {
   assert.doesNotMatch(storeView(demoState()), /diabet|plate method|Marco|Trisha/i);
 });
 
-test('the dietitian sees details only while sharing is on', () => {
-  assert.match(dietitianView(demoState()), /Diabetes/);
-  assert.doesNotMatch(dietitianView(actions.set(demoState(), { shared: false })), /Marco|Diabet|tinola/i);
+test('the dietitian sees nothing until someone asks', () => {
+  assert.doesNotMatch(dietitianView(demoState()), /Marco|Trisha|Diabet|tinola/i);
+  assert.match(dietitianView(actions.ask(demoState(), 'marco', 'Is this okay?')), /Marco asks[\s\S]*Diabetes/);
+});
+
+test('asking shares only the asker\'s health details', () => {
+  assert.doesNotMatch(dietitianView(actions.ask(demoState(), 'trisha', 'Enough protein?')), LEAK);
+});
+
+test('a question and its replies stay private to the person who asked', () => {
+  let s = actions.reply(actions.ask(demoState(), 'marco', 'Is this okay for diabetes?'), 'Your carbs look steady.');
+  s = actions.set(actions.review(s, 'tinola', { status: 'okay', note: 'Good for diabetes' }), { viewer: 'trisha' });
+  for (const tab of TABS) assert.doesNotMatch(text(householdView(actions.set(s, { tab }))), /diabetes|carbs look/i, tab);
+  assert.match(householdView(actions.set(s, { tab: 'basket', viewer: 'marco' })), /Your carbs look steady/);
 });
 
 test('typed names and notes cannot inject markup', () => {
   let s = actions.addMember(demoState(), '<img src=x onerror=alert(1)>');
-  s = actions.review(s, 'tinola', { status: 'approved', note: '<script>bad()</script>' });
+  s = actions.review(s, 'tinola', { status: 'okay', note: '<script>bad()</script>' });
+  s = actions.reply(actions.ask(s, 'trisha', '<script>q()</script>'), '<script>r()</script>');
   for (const html of [...TABS.map((tab) => householdView(actions.set(s, { tab }))), dietitianView(s)]) assert.doesNotMatch(html, /<img src=x|<script>/);
 });

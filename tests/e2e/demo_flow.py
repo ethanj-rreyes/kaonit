@@ -34,14 +34,22 @@ def run(page):
     assert '15 grams' in text()
     page.select_option('#cond-marco', 'diabetes')
 
-    # Dietitian approves with a note, and the household sees it
+    # Consulting is optional: nothing to see until Marco asks, then he gets the reply
     role('dietitian')
-    assert '3 meals to check' in text()
-    page.fill('#nt-tokwa', 'Good choice')
-    page.click('section:has(#nt-tokwa) >> text=Approve meal')
-    assert '2 meals to check' in text()
+    assert 'No open questions' in text()
+    role('household'); tab('Meals')
+    page.click('text=Not sure? Ask a dietitian')
+    page.fill('#q', 'Does this week look okay for me?')
+    page.click('text=Send question')
+    role('dietitian')
+    assert 'Marco asks' in text()
+    page.fill('#reply', 'Yes, your carbs are steady.')
+    page.click('text=Send reply')
+    page.click('section:has(#nt-tokwa) >> text=Mark as okay')
     role('household'); tab('Basket')
-    assert 'Good choice' in text()
+    assert 'your carbs are steady' in text()
+    page.click('.viewer >> text=Trisha')
+    assert 'your carbs are steady' not in text()
 
     # Store imports a catalog, and it survives a reload
     role('store')

@@ -33,3 +33,11 @@ test('a household always keeps one person, and a valid viewer', () => {
 test('cooking a meal zero times removes it from the plan', () => {
   assert.equal('tinola' in actions.cook(demoState(), 'tinola', 0).plan, false);
 });
+
+test('consulting is optional, and leaving the household ends it', () => {
+  assert.equal(demoState().consult, null);
+  const s = actions.ask(demoState(), 'marco', 'Is this okay?');
+  assert.equal(actions.endConsult(s).consult, null);
+  assert.equal(actions.removeMember(s, 'marco').consult, null);
+  assert.equal(actions.reply(demoState(), 'hello').consult, null, 'no reply without a question');
+});
