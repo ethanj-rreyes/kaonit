@@ -35,12 +35,12 @@ Allergies come first, then foods you avoid, then your reflux triggers, then your
 
 | Condition | What the app does | Source |
 |---|---|---|
-| Diabetes | Compares the plate with the plate method and offers a fix | [CDC](https://www.cdc.gov/diabetes/healthy-eating/diabetes-meal-planning.html) |
-| High blood pressure | Shows sodium against 2,300 mg a day, or says it isn't listed | [NHLBI, DASH](https://www.nhlbi.nih.gov/education/dash-eating-plan) |
-| Acid reflux | Leaves out the triggers you pick | [NIDDK](https://www.niddk.nih.gov/health-information/digestive-diseases/acid-reflux-ger-gerd-adults/eating-diet-nutrition) |
-| Low blood sugar, irritable bowel, pregnancy, kidney disease, several conditions | No meal picks. Points to a professional | [CDC](https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html), [NIDDK](https://www.niddk.nih.gov/health-information/digestive-diseases/irritable-bowel-syndrome/eating-diet-nutrition) |
+| Diabetes | Compares the plate with half vegetables and fruit, a quarter rice, a quarter protein, and offers a fix | [DOST-FNRI, Pinggang Pinoy](https://stii.dost.gov.ph/2081-survey-says-rice-not-meat-is-filipinos-top-protein-source) |
+| High blood pressure | Only suggests meals that list their salt, against 1,500 mg of sodium a day | [2020 Philippine hypertension guidelines](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8678709/) |
+| Acid reflux | Leaves out the triggers you pick | [National Nutrition Council](https://nnc.gov.ph/mindanao-region/what-are-the-foods-to-avoid-with-gastroesophageal-reflux-disease-gerd/) |
+| Low blood sugar, irritable bowel, pregnancy, kidney disease, several conditions | No meal picks. Points to a professional | Low blood sugar first aid is from the [CDC](https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html). We found no Philippine page with the same steps |
 
-**Plan my week** starts from the same order, then adds variety and keeps the whole basket inside the table's weekly budget at the chosen shop. It leaves out meals a tablemate can't eat, without saying who or why. It is a set of rules, not AI (`src/domain/plan.js`).
+**Plan my week** starts from the same order, then adds variety and keeps the whole basket inside the table's weekly budget at the chosen shop. It leaves out meals a tablemate can't eat, without saying who or why. It then adds an affordable item for any of the [seven food groups](https://www.idinsight.org/wp-content/uploads/2025/01/DOH-HPLS-Nutrition-Diet-Policy-Brief.pdf) the week is missing. Philippine recipes get a head start. It is a set of rules, not AI (`src/domain/plan.js`).
 
 **What you've been eating** averages the meals someone marks as eaten. It covers logged meals only, not a whole day of food. Each nutrient is averaged over the recipes that list it.
 
@@ -54,7 +54,7 @@ The rules are fixed data in `src/data/rules.js`. No AI writes health advice, and
 | 13 recipes from other cuisines | [U.S. NIH, Deliciously Healthy Dinners](https://healthyeating.nhlbi.nih.gov/pdfs/dinners_cookbook_508-compliant.pdf) |
 | Fresh food, rice and oil prices | Department of Agriculture Bantay Presyo, Metro Manila, Dec 14–27, 2026, cleaned by [tawad](https://github.com/OrcaDS/tawad). Not an official DA product |
 | Brand prices | DTI suggested retail prices, May 11, 2026 |
-| Nutrition of fresh food | USDA Standard Reference 28 (public domain). Check it with `tools/check_usda.mjs` |
+| Nutrition of fresh food | [DOST-FNRI Philippine Food Composition Tables](https://i.fnri.dost.gov.ph/fct/library), through [fct-fnri-api](https://github.com/nedpals/fct-fnri-api). `tools/use_philfct.mjs` writes and checks the values. USDA Standard Reference 28 fills in the few foods they don't list, such as broccoli and salmon |
 | Nutrition of packaged food | Product labels, mostly from [Open Food Facts](https://world.openfoodfacts.org) (ODbL) and USDA branded foods. Each product links to its own |
 
 Cooking steps are shortened in our own words, and every recipe links to the original.
@@ -69,6 +69,7 @@ Cooking steps are shortened in our own words, and every recipe links to the orig
 - The plate method describes space on a plate. The app estimates it by weight.
 - Fresh food, rice and oil prices are for Metro Manila only. Brand prices are national suggested prices. The app does not ask where you live.
 - Items with no official price say so and are left out of totals.
+- Pinggang Pinoy also appears with a third rice and a sixth protein. The app uses the quarter-and-quarter version for diabetes.
 - DOST-FNRI recipes don't list sodium or fiber, so the app says that instead of guessing.
 - Open Food Facts is filled in by volunteers and can be out of date. Check the pack.
 - The app supports care from a doctor or dietitian. It doesn't diagnose or treat.
