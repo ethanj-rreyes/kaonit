@@ -71,4 +71,4 @@ The idea grew out of SAPAT, an earlier nutrition-planning project by the author.
 
 Tools: HTML, CSS, JavaScript, Python (data extraction), Node's test runner, Playwright, and Claude (AI assistant) for research, code and tests.
 
-Code is under the [MIT License](LICENSE). USDA data is in the public domain. The Baloo 2 and Figtree fonts load from Google Fonts under their own licenses.
+Code is under the [MIT License](LICENSE). USDA data is in the public domain. Icons are from [Lucide](https://lucide.dev) (ISC License). The Instrument Sans font loads from Google Fonts under its own license.
