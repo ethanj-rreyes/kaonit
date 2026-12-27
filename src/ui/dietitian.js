@@ -32,14 +32,13 @@ function carbs(s, m, ids) {
 }
 
 function meal(s, id, asker) {
-  const recipe = recipeNow(s, id), h = s.household, items = storeOf(s).items, done = s.reviews[id];
+  const recipe = recipeNow(s, id), h = s.household, items = storeOf(s).items, ideas = s.consult.ideas.filter((i) => i.id === id);
   const theirs = (r) => !r.who || r.who === asker.id;
   const issues = blockers(recipe, h).filter(theirs), reasons = reasonsFor(recipe, h).filter((r) => r.source && theirs(r));
   const options = Object.keys(recipe.items).filter((f) => FOODS[f].part !== 'flavor').flatMap((f) => safeSubstitutes(f, recipe, h, items).map((to) => [`${f}>${to}`, `${food(f)} to ${food(to).toLowerCase()}`]));
   return `<section class="band split even"><div><h2>${esc(mealName(s, id))}</h2>${comparePlates(recipe, plannedMembers(h.members), asker.condition === 'diabetes' ? asker.id : null)}</div>
     <div>${issues.length ? `<div class="miss"><h3>${icon('triangle-alert')}Look at this first</h3>${reasonList(issues)}</div>` : ''}
       ${reasonList(reasons)}
-      <label for="sw-${id}">Swap an ingredient in their plan</label>${select(`sw-${id}`, 'dietSwap', [id], [['', options.length ? 'Choose a swap that suits everyone' : 'No safe swap in this store'], ...options], '')}
-      <form data-submit="review" data-args='["${id}"]'><label for="nt-${id}">Note on this meal, optional</label><textarea id="nt-${id}" name="note" rows="2" maxlength="280">${esc(done?.note ?? '')}</textarea>
-      <div class="row"><button class="btn">${done ? 'Update note' : 'Mark as okay'}</button>${done ? `<button type="button" class="link" data-act="unreview" data-args='["${id}"]'>Undo</button>` : ''}</div>${done ? `<p class="status">${icon('check', 16)}Marked okay (simulated)</p>` : ''}</form></div></section>`;
+      <label for="sw-${id}">Suggest a swap</label>${select(`sw-${id}`, 'suggest', [id], [['', options.length ? 'Choose one that suits everyone' : 'No suitable swap in this store'], ...options], '')}
+      ${ideas.length ? `<ul class="list">${ideas.map((i) => `<li><span><b>${esc(food(i.to))}</b><small>instead of ${esc(food(i.from).toLowerCase())}, waiting for ${esc(asker.name)}</small></span><button type="button" class="link" data-act="answerIdea" data-args="${esc(JSON.stringify([i.id, i.from, false]))}">Withdraw</button></li>`).join('')}</ul>` : ''}</div></section>`;
 }

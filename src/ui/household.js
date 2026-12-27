@@ -20,14 +20,11 @@ export const mealName = (s, id) => {
 
 export function householdView(s) {
   const me = s.household.members.find((m) => m.id === s.viewer);
-  const tabs = [['meals', 'Meals', 'utensils'], ['basket', 'Basket', 'shopping-basket'], ['home', 'Household', 'users-round']];
+  const tabs = [['meals', 'Meals', 'utensils'], ['basket', 'Basket', 'shopping-basket'], ['ask', 'Ask', 'message-circle'], ['home', 'Household', 'users-round']];
   return `<div class="sub"><nav class="tabs" aria-label="Household">${tabs.map(([k, l, i]) => `<button type="button" data-act="tab" data-args='["${k}"]' aria-current="${s.tab === k ? 'page' : 'false'}">${icon(i)}${l}</button>`).join('')}</nav>
     <div class="viewer" role="group" aria-label="Viewing as"><span>Viewing as</span>${s.household.members.map((m) => `<button type="button" data-act="viewer" data-args='["${m.id}"]' aria-pressed="${m.id === s.viewer}">${esc(m.name)}</button>`).join('')}</div></div>
-    ${{ meals, basket, home }[s.tab](s, me)}`;
+    ${{ meals, basket, ask, home }[s.tab](s, me)}`;
 }
-
-const okayLine = (s, id) => (s.reviews[id] ? `<p class="status">${icon('check', 16)}A dietitian marked this okay (simulated)</p>` : '');
-const askLink = `<button type="button" class="link" data-act="askTab" data-args="[]">Not sure? Ask a dietitian</button>`;
 
 const stepper = (s, id) => {
   const n = s.plan[id] ?? 0;
@@ -40,16 +37,15 @@ const empty = (title, text, action = '') => `<section class="band empty"><h1>${t
 function meals(s, me) {
   const { shown, hidden } = recommend(RECIPES, s.household, s.swaps);
   const people = plannedMembers(s.household.members);
-  if (!people.length) return empty('A dietitian plans this first', 'Everyone at this table needs a plan made by a professional, so no meals are suggested.', button('askTab', [], 'Ask a dietitian', 'main'));
+  if (!people.length) return empty('A dietitian plans this first', 'Everyone at this table needs a plan made by a professional, so no meals are suggested.', button('tab', ['ask'], 'Ask a dietitian', 'main'));
   if (!shown.length) return empty('No meal fits everyone yet', 'Allow more cooking time or add a tool. Allergies and health rules stay as they are.', button('tab', ['home'], 'Change cooking limits', 'main')) + leftOut(hidden, me);
   const { recipe, reasons } = shown.find((x) => x.recipe.id === s.focus) ?? shown[0];
-  const items = storeOf(s).items, cost = costPerPerson(recipe, s.household.members, items), note = s.consult?.by === me.id ? s.reviews[recipe.id]?.note : '';
+  const items = storeOf(s).items, cost = costPerPerson(recipe, s.household.members, items);
   return `<section class="band hero"><div class="told">
         <h1>${esc(mealName(s, recipe.id))}</h1>
         <p class="facts">${recipe.minutes} minutes${cost === null ? '. Not every item is in this store.' : `, about ${peso(cost)} per person`}</p>
         <div class="row">${stepper(s, recipe.id) ?? button('cook', [recipe.id, 1], 'Add to the week', 'main')}</div></div>
-      <div class="proof"><h2>Why this meal</h2>${reasonList(visibleTo(me.id, reasons))}${okayLine(s, recipe.id)}
-        ${note ? `<p class="note">${esc(note)}</p>` : ''}${askLink}</div>
+      <div class="proof"><h2>Why this meal</h2>${reasonList(visibleTo(me.id, reasons))}</div>
       <div class="shown">${comparePlates(recipe, people)}
         <details><summary>${icon('chevron-right', 16)}Ingredients and steps</summary><div class="x-scroll"><table><thead><tr><th>Edible weight</th>${people.map((m) => `<th class="num">${esc(m.name)}</th>`).join('')}</tr></thead><tbody>${Object.keys(portionFor(recipe, people[0])).map((f) => `<tr><td>${esc(food(f))}</td>${people.map((m) => `<td class="num">${portionFor(recipe, m)[f] ?? 0} g</td>`).join('')}</tr>`).join('')}</tbody></table></div><ol>${recipe.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details></div></section>
     <section class="band"><h2>Suits everyone at your table</h2><ul class="list">${shown.map((x) => mealRow(s, x.recipe, items, recipe.id)).join('')}</ul></section>
@@ -72,9 +68,9 @@ function leftOut(hidden, me) {
   }).join('')}</ul></section>`;
 }
 
-function basket(s, me) {
+function basket(s) {
   const planned = Object.keys(s.plan);
-  if (!planned.length) return empty('Nothing to buy yet', 'Add a meal and its ingredients appear here, matched to your store.', button('tab', ['meals'], 'Choose meals', 'main')) + `<section class="band">${consult(s, me)}</section>`;
+  if (!planned.length) return empty('Nothing to buy yet', 'Add a meal and its ingredients appear here, matched to your store.', button('tab', ['meals'], 'Choose meals', 'main'));
   const input = basketInput(s), b = buildBasket(input), store = storeOf(s), budget = s.household.budget, over = b.total - budget;
   const swaps = cheaperSwaps(input, s.household).slice(0, 3);
   const made = Object.entries(s.swaps).filter(([id]) => s.plan[id]).flatMap(([id, w]) => Object.entries(w).map(([from, to]) => [id, from, to]));
@@ -88,20 +84,22 @@ function basket(s, me) {
     </div><aside>
       ${swaps.length ? `<h2>Spend less</h2><p>Each swap still suits everyone.</p><ul class="list">${swaps.map((w) => `<li><span><b>${esc(food(w.to))}</b><small>in ${esc(RECIPES.find((r) => r.id === w.id).name.toLowerCase())}</small></span>${button('swap', [w.id, w.from, w.to], `Save ${peso(w.saving)}`)}</li>`).join('')}</ul>` : ''}
       ${made.length ? `<h2>Swaps made</h2><ul class="list">${made.map(([id, from, to]) => `<li><span><b>${esc(food(to))}</b><small>instead of ${esc(food(from).toLowerCase())}</small></span>${button('swap', [id, to, from], 'Undo')}</li>`).join('')}</ul>` : ''}
-      ${consult(s, me)}
     </aside></section>`;
 }
 
-function consult(s, me) {
-  const c = s.consult, notes = Object.keys(s.plan).filter((id) => s.reviews[id]?.note);
-  const own = notes.map((id) => `<p class="note"><b>${esc(mealName(s, id))}</b>${esc(s.reviews[id].note)}</p>`).join('');
-  if (!c) return `<h2 id="ask">Ask a dietitian</h2><p>Optional. Get a second opinion on your plan, or help with a question about food.</p>
-      <form data-submit="ask" data-args="[]"><label for="q">Your question</label><textarea id="q" name="question" rows="2" maxlength="280" required placeholder="Does this week look okay for me?"></textarea>
-      <p class="status">${icon('lock', 16)}Sends your meals, basket and your own health details, not anyone else's</p><button class="btn">Send question</button></form>`;
-  const mine = c.by === me.id, who = s.household.members.find((m) => m.id === c.by).name;
-  if (!mine) return `<h2 id="ask">Ask a dietitian</h2><p>${esc(who)} has a private conversation open.</p>`;
-  return `<h2 id="ask">Your question</h2><p>${esc(c.question)}</p>${c.reply ? `<p class="note"><b>Dietitian's reply (simulated)</b>${esc(c.reply)}</p>` : '<p class="status">Sent. No reply yet, and you can keep shopping.</p>'}${own}
-      <button type="button" class="link" data-act="endConsult" data-args="[]">Close and stop sharing</button>`;
+const STARTERS = ['Does this week look balanced?', 'What could I eat more of?', 'Is there a cheaper swap that still suits me?'];
+function ask(s, me) {
+  const c = s.consult;
+  if (!c) return `<section class="band narrow"><h1>Ask a dietitian</h1><p>For when you'd like a second opinion. Your plan works without one.</p>
+      <ul class="list">${STARTERS.map((q) => `<li><button type="button" class="open" data-act="starter" data-args="${esc(JSON.stringify([q]))}">${q}</button>${icon('chevron-right')}</li>`).join('')}</ul>
+      <form data-submit="ask" data-args="[]"><label for="q">Or write your own</label><textarea id="q" name="question" rows="3" maxlength="280" required></textarea><button class="btn main">Send</button></form>
+      <p class="status">${icon('lock', 16)}Shares your meals, basket and your own health details, not anyone else's</p></section>`;
+  if (c.by !== me.id) return empty('Someone else is asking', `${esc(s.household.members.find((m) => m.id === c.by).name)} has a private conversation open. You can ask once it's closed.`);
+  const ideas = c.ideas.filter((i) => s.plan[i.id] && i.from in recipeNow(s, i.id).items);
+  return `<section class="band narrow"><h1>${c.reply || ideas.length ? 'You have a reply' : 'Question sent'}</h1><p class="question">${esc(c.question)}</p>
+      ${c.reply ? `<p class="note"><b>Dietitian (simulated)</b>${esc(c.reply)}</p>` : ideas.length ? '' : '<p>Carry on cooking and shopping. The reply will appear here.</p>'}
+      ${ideas.length ? `<h2>Ideas to try</h2><p>Nothing changes unless you want it to.</p><ul class="list">${ideas.map((i) => `<li><span><b>${esc(food(i.to))}</b><small>instead of ${esc(food(i.from).toLowerCase())} in ${esc(RECIPES.find((r) => r.id === i.id).name.toLowerCase())}</small></span><span class="row">${button('answerIdea', [i.id, i.from, true], 'Try it')}${iconButton('answerIdea', [i.id, i.from, false], 'x', 'Skip this idea')}</span></li>`).join('')}</ul>` : ''}
+      <button type="button" class="link" data-act="endConsult" data-args="[]">Close and stop sharing</button></section>`;
 }
 
 function missing(s, line, store) {
@@ -133,7 +131,7 @@ function person(s, m, mine) {
     ${mine ? `<label for="cond-${m.id}">Diagnosed condition</label>${select(`cond-${m.id}`, 'member', [m.id, 'condition'], Object.entries(CONDITIONS).map(([k, v]) => [k, v.label]), m.condition)}
       <p class="status">${icon('lock', 16)}Only you and the dietitian see this</p>
       ${m.condition === 'gerd' ? `<p class="lab">Your triggers</p><div class="row">${Object.entries(TRIGGERS).map(([k, t]) => toggle('trigger', [m.id, k], m.triggers.includes(k), t.label)).join('')}</div>` : ''}
-      ${m.condition !== 'none' ? `<p class="note"><b>${c.mode === 'refer' ? 'A dietitian should plan this with you' : 'The rule we follow'}</b>${esc(c.rule)}${sourceLink(c.source)}</p>${c.mode === 'refer' ? button('askTab', [], 'Ask a dietitian') : ''}` : ''}`
+      ${m.condition !== 'none' ? `<p class="note"><b>${c.mode === 'refer' ? 'A dietitian should plan this with you' : 'The rule we follow'}</b>${esc(c.rule)}${sourceLink(c.source)}</p>${c.mode === 'refer' ? button('tab', ['ask'], 'Ask a dietitian') : ''}` : ''}`
     : `<p class="status">${icon('lock', 16)}Health details are private to them</p>`}
     ${isReferred(m) && !mine ? '<p>Not included in shared meals right now.</p>' : ''}
     ${s.household.members.length > 1 ? `<button type="button" class="link" data-act="removeMember" data-args='["${m.id}"]'>Remove ${esc(m.name)}</button>` : ''}</section>`;

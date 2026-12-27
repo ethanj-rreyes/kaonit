@@ -20,14 +20,13 @@ export function demoState() {
     },
     storeId: 'sunrise', stores: copy(STORES),
     plan: { tinola: 2, tokwa: 2, tilapia: 1 }, swaps: {}, have: ['oil', 'patis', 'toyo'],
-    bundles: { sunrise: { tilapia: 20 } }, consult: null, reviews: {}, notice: '',
+    bundles: { sunrise: { tilapia: 20 } }, consult: null, notice: '',
   };
 }
 
 const omit = (obj, key) => Object.fromEntries(Object.entries(obj).filter(([k]) => k !== key));
 const editStore = (s, fn) => ({ ...s, stores: s.stores.map((x) => (x.id === s.storeId ? { ...x, items: fn(x.items) } : x)) });
-// A review covers the exact meal and people it was given for, so changing either cancels it.
-const editHousehold = (s, patch) => ({ ...s, household: { ...s.household, ...patch }, reviews: {} });
+const editHousehold = (s, patch) => ({ ...s, household: { ...s.household, ...patch } });
 
 export const actions = {
   set: (s, patch) => ({ ...s, ...patch }),
@@ -41,13 +40,20 @@ export const actions = {
     return { ...editHousehold(s, { members }), consult: s.consult?.by === id ? null : s.consult, viewer: s.viewer === id ? members[0].id : s.viewer };
   },
   cook: (s, id, times) => ({ ...s, plan: times > 0 ? { ...s.plan, [id]: Math.min(7, times) } : omit(s.plan, id) }),
-  swap: (s, id, from, to) => ({ ...s, swaps: { ...s.swaps, [id]: addSwap(s.swaps[id], from, to) }, reviews: omit(s.reviews, id) }),
+  swap: (s, id, from, to) => ({ ...s, swaps: { ...s.swaps, [id]: addSwap(s.swaps[id], from, to) } }),
   toggleHave: (s, food) => ({ ...s, have: s.have.includes(food) ? s.have.filter((f) => f !== food) : [...s.have, food] }),
   // Consulting is optional and started by one person, whose health details are the only ones shared.
-  ask: (s, by, question) => ({ ...s, consult: { by, question, reply: '' } }),
+  ask: (s, by, question) => ({ ...s, consult: { by, question, reply: '', ideas: [] } }),
   reply: (s, reply) => (s.consult ? { ...s, consult: { ...s.consult, reply } } : s),
+  // A dietitian proposes; the plan changes only when the household accepts.
+  suggest: (s, id, from, to) => (s.consult ? { ...s, consult: { ...s.consult, ideas: [...s.consult.ideas.filter((i) => !(i.id === id && i.from === from)), { id, from, to }] } } : s),
+  answerIdea: (s, id, from, accept) => {
+    const idea = s.consult?.ideas.find((i) => i.id === id && i.from === from);
+    if (!idea) return s;
+    const next = { ...s, consult: { ...s.consult, ideas: s.consult.ideas.filter((i) => i !== idea) } };
+    return accept ? actions.swap(next, id, from, idea.to) : next;
+  },
   endConsult: (s) => ({ ...s, consult: null }),
-  review: (s, id, review) => ({ ...s, reviews: { ...s.reviews, [id]: review } }),
   setItem: (s, itemId, patch) => editStore(s, (items) => items.map((i) => (i.id === itemId ? { ...i, ...patch } : i))),
   addItems: (s, incoming) => editStore(s, (items) => mergeCatalog(items, incoming)),
   setBundle: (s, id, off) => {

@@ -78,7 +78,7 @@ h1{font-size:32px;line-height:36px}.split,.split:not(.even),.people{grid-templat
 [data-view=phone] .app{position:relative;display:flex;flex-direction:column;overflow:hidden;background:var(--bg)}
 [data-view=phone] .scroll{flex:1;overflow-y:auto;overscroll-behavior:contain;outline:0;scrollbar-width:none}
 [data-view=phone]:not([data-role-now=household]) .scroll{padding-bottom:0}[data-view=phone] .scroll{padding-bottom:64px}
-[data-view=phone] .tabs{position:absolute;inset:auto 0 0;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+[data-view=phone] .tabs{position:absolute;inset:auto 0 0;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 [data-view=phone] .tabs button{flex-direction:column;justify-content:center;gap:4px;min-height:64px;border:0;font-size:13px;line-height:16px}[data-view=phone] .tabs [aria-current=page]{color:var(--acc)}
 @media(max-width:640px){body[data-view]{height:100dvh;display:flex;flex-direction:column}.stage{flex:1;min-height:0;display:flex}.app{flex:1}.view,.logo{display:none}header{padding-inline:16px}.bar{height:56px}.roles{width:100%;justify-content:space-between;gap:8px}}
 @media(min-width:641px){
@@ -88,3 +88,4 @@ h1{font-size:32px;line-height:36px}.split,.split:not(.even),.people{grid-templat
 @media(min-width:900px){[data-view=phone] .guide{display:block;width:280px}.guide ol{list-style:none;margin:16px 0 0;padding:0}.guide li{padding-block:12px;border-top:1px solid var(--line);color:var(--mut)}.guide b{color:var(--ink)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .question{font-size:20px;line-height:28px;color:var(--ink);letter-spacing:-.01em}
+.narrow>*{max-width:560px}.list .row{margin:0;flex-wrap:nowrap;flex:none}.list .btn{flex:none}.note+h2{margin-top:32px}.list .icon{color:var(--mut)}.list+form,.list+.link{margin-top:16px}

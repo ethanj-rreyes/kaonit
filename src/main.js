@@ -21,7 +21,8 @@ const CLICK = {
   role: (role) => go({ role, notice: '' }),
   tab: (tab) => go({ tab }),
   focus: (focus) => go({ focus }),
-  askTab: () => { update(actions.set(state, { tab: 'basket' })); document.getElementById('ask').scrollIntoView({ block: 'start' }); document.getElementById('q')?.focus({ preventScroll: true }); },
+  starter: (q) => { const box = document.getElementById('q'); box.value = q; box.focus(); },
+  answerIdea: (id, from, accept) => update(actions.answerIdea(state, id, from, accept)),
   endConsult: () => update(actions.endConsult(state)),
   reset: () => { update({ ...demoState(), role: state.role, view: state.view }); toTop(); },
   view: () => go({ view: state.view === 'phone' ? 'wide' : 'phone' }),
@@ -34,7 +35,6 @@ const CLICK = {
   allergy: (id, a) => update(actions.setMember(state, id, { allergies: toggle(member(id).allergies, a) })),
   trigger: (id, t) => update(actions.setMember(state, id, { triggers: toggle(member(id).triggers, t) })),
   removeMember: (id) => update(actions.removeMember(state, id)),
-  unreview: (id) => { const { [id]: _, ...reviews } = state.reviews; update(actions.set(state, { reviews })); },
 };
 const CHANGE = {
   store: (el) => update(actions.set(state, { storeId: el.value, notice: '' })),
@@ -44,14 +44,13 @@ const CHANGE = {
   price: (el, id) => update(Number(el.value) > 0 ? actions.setItem(state, id, { price: Number(el.value) }) : state),
   stock: (el, id) => update(actions.setItem(state, id, { stock: el.checked })),
   bundle: (el, id) => update(actions.setBundle(state, id, Math.max(0, Number(el.value) || 0))),
-  dietSwap: (el, id) => { if (el.value) update(actions.swap(state, id, ...el.value.split('>'))); },
+  suggest: (el, id) => { if (el.value) update(actions.suggest(state, id, ...el.value.split('>'))); },
 };
 const SUBMIT = {
   addItem: (data, f) => update(actions.addItems(state, [{ id: `${f}-own`, food: f, name: `${food(f)}, added by you`, pack: Number(data.get('pack')), price: Number(data.get('price')), stock: true }])),
   addMember: (data) => { const name = data.get('name').trim(); if (name) update(actions.addMember(state, name)); },
   ask: (data) => { const q = data.get('question').trim(); if (q) update(actions.ask(state, state.viewer, q)); },
   reply: (data) => update(actions.reply(state, data.get('reply').trim())),
-  review: (data, id) => update(actions.review(state, id, { status: 'approved', note: data.get('note').trim() })),
   importCsv: (data) => {
     const { items, errors } = parseCatalog(data.get('csv'));
     const notice = [`${items.length} item${items.length === 1 ? '' : 's'} added.`, ...errors].join(' ');
