@@ -44,6 +44,21 @@ Allergies come first, then foods you avoid, then your reflux triggers, then your
 
 **What you've been eating** averages the meals someone marks as eaten. It covers logged meals only, not a whole day of food. Each nutrient is averaged over the recipes that list it.
 
+### Care steps
+
+Dietitians use the [Nutrition Care Process](https://www.nnc.gov.ph/regional-offices/mindanao/region-ix-zamboanga-peninsula/7624-know-more-about-nutrition-care-process) (assessment, diagnosis, intervention, monitoring and evaluation). KaOnIt is laid out around it, but isn't a substitute for it (`src/domain/care.js`).
+
+| Step | In the app | Left to a dietitian |
+|---|---|---|
+| Assessment | Condition, medicine, allergies, budget and a food log | Labs, body measurements, full history |
+| Diagnosis | "What stands out" compares the week with the guides. It isn't a diagnosis | Names the nutrition problem and its cause |
+| Intervention | Plans meals toward those goals | Sets personal calorie and carb targets |
+| Monitoring and evaluation | Compares meals since the plan with the week before, and asks how it's going | Reviews results and changes the plan |
+
+For someone with diabetes who takes medicine, or isn't sure, rice stays at one cup until they say their doctor agreed.
+
+Carbs are also shown as rice exchanges (23 g each) from the [FNRI Food Exchange Lists](https://philjournalsci.dost.gov.ph/wp-content/uploads/2025/07/updating_the_Phil_food_exchanges_lists_.pdf). The app doesn't use the lists to build full diet plans.
+
 The rules are fixed data in `src/data/rules.js`. No AI writes health advice, and a test fails if a rule has no source.
 
 ## Where the data comes from
@@ -78,7 +93,7 @@ Cooking steps are shortened in our own words, and every recipe links to the orig
 
 ```
 src/data/     foods, items, labels, recipes, rules, sample people
-src/domain/   catalog, meals, fit, plan, diary, basket, csv (pure functions)
+src/domain/   catalog, meals, fit, plan, diary, care, basket, csv (pure functions)
 src/state/    actions that return new state, and browser saving
 src/ui/       screens that turn state into HTML
 tests/        unit tests, plus a browser walk-through of the demo
