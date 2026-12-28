@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { groupsFor, measures, needsDoctor, since } from '../src/domain/care.js';
 import { week } from '../src/domain/diary.js';
-import { exchangeText, notes, riceExchanges } from '../src/domain/fit.js';
+import { RECIPES } from '../src/data/recipes.js';
+import { exchangeText, forYou, notes, riceExchanges } from '../src/domain/fit.js';
 import { RICE } from '../src/data/foods.js';
 import { makePlan } from '../src/state/planner.js';
 import { actions, adjustOf, dish, fresh, me } from '../src/state/store.js';
@@ -34,7 +35,9 @@ test('progress counts only meals eaten since the plan', () => {
   s = actions.ate(s, 'ratatouille', now + 1); assert.equal(since(s.log, me(s), s.care.marco, now + 2).meals.length, 1);
 });
 test('half a cup of rice is one rice exchange', () => { assert.equal(riceExchanges(RICE[2] / 2), 1); assert.equal(exchangeText(41), '2 rice exchanges'); });
-test('a plan is still made on diabetes medicine, with full rice', () => {
+test('a plan is still made on diabetes medicine, and only for the kitchen someone has', () => {
+  const oven = (kitchen) => forYou(RECIPES, me(as('trisha', { kitchen })), () => ({ rice: 1, veg: 0 })).map((d) => d.id);
+  assert.ok(!oven(['stove']).includes('burrito')); assert.ok(oven(['stove', 'oven']).includes('burrito')); assert.deepEqual(oven([]), []);
   const s = as('marco', { medicine: 'yes' }); assert.equal(makePlan(s).ids.length, 5);
 });
 test('a saved half cup is overridden while waiting for the doctor', () => {

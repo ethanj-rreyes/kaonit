@@ -1,5 +1,5 @@
 // Fictional accounts for the demo.
-export const blank = { name: '', age: '18', goal: 'none', allergies: [], avoid: [], condition: 'none', triggers: [], medicine: '', carbsOk: false, time: 60, budget: 1000, store: 'ref' };
+export const blank = { name: '', age: '18', goal: 'none', allergies: [], avoid: [], condition: 'none', triggers: [], medicine: '', carbsOk: false, time: 60, kitchen: ['stove'], budget: 1000, store: 'ref' };
 const person = (id, p) => ({ ...blank, id, ...p });
 
 export const PEOPLE = [

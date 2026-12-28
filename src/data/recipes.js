@@ -39,4 +39,8 @@ export const NIH='https://healthyeating.nhlbi.nih.gov/pdfs/dinners_cookbook_508-
 const MORE={fbangus:['milk'],sinigang:['soy'],miso:['soy'],stirfry:['shellfish','sesame','wheat'],quesadilla:['milk'],teriyaki:['soy','wheat'],burrito:['milk'],tofustir:['soy','wheat'],broctofu:['sesame'],thai:['shellfish']};
 const FRIED=['fbangus','sarciado','giniling','tokwa'],SPICY=['thai','sweetsour','quesadilla','chili','tofustir','broctofu'];
 RECIPES.forEach(r=>Object.assign(r,{al:MORE[r.id]||[],fried:FRIED.includes(r.id),spicy:SPICY.includes(r.id)}));
+// What each dish is cooked on, read from its steps.
+const OVEN={quesadilla:['oven'],teriyaki:['stove','oven'],burrito:['stove','oven']};
+RECIPES.forEach(r=>{r.needs=OVEN[r.id]||['stove'];});
+export const KITCHEN={stove:'Stove or burner',oven:'Oven or toaster oven'};
 export const CUISINES=['Filipino','East Asian','Thai','Italian','Mexican','French','Moroccan','American','Other'];

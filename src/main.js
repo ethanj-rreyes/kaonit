@@ -189,7 +189,7 @@ function field(el) {
   if (el.name === 'budget' && !(v >= 50)) { $('#e-budget').textContent = 'Enter at least ₱50'; return s; }
   return actions.editMe(s, { [el.name]: v });
 }
-const FIELD = ['age', 'goal', 'allergies', 'avoid', 'condition', 'medicine', 'triggers', 'time', 'name', 'budget', 'code'];
+const FIELD = ['age', 'goal', 'allergies', 'avoid', 'condition', 'medicine', 'triggers', 'time', 'kitchen', 'name', 'budget', 'code'];
 document.addEventListener('change', (e) => {
   const el = e.target;
   if (FIELD.includes(el.name)) { update(field(el), { quiet: ['name', 'code', 'budget'].includes(el.name) }); return; }

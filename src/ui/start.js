@@ -1,6 +1,7 @@
 // Opening, role choice, accounts and the setup steps.
 import { APP } from '../config.js';
 import { ALLERGENS } from '../data/items.js';
+import { KITCHEN } from '../data/recipes.js';
 import { CONDITIONS, SOURCES, TRIGGERS } from '../data/rules.js';
 import { AVOID, GOALS } from '../domain/fit.js';
 import { I, icon, tabIcon } from './icons.js';
@@ -37,7 +38,8 @@ ${c.mode === 'refer' ? `<p class="note">${c.say}${c.source ? ` ${source(c.source
 ${p.age === '13' && p.condition !== 'none' ? '<p class="note">Go through this with a parent or guardian and your doctor before you change what you eat.</p>' : ''}
 <p class="fine">Only you can see this. Friends and stores can’t.</p>`;
   },
-  day: (p) => `<fieldset><legend>How long do you have to cook?</legend>${picks('time', 'radio', TIMES, p.time)}</fieldset>`,
+  day: (p) => `<fieldset><legend>How long do you have to cook?</legend>${picks('time', 'radio', TIMES, p.time)}</fieldset>
+<fieldset><legend>What can you cook with?</legend>${picks('kitchen', 'checkbox', opts(KITCHEN), p.kitchen)}</fieldset><p class="err" id="e-kitchen" aria-live="polite">${p.kitchen.length ? '' : 'Every recipe here needs a stove or an oven'}</p>`,
   budget: (p) => `<label class="fld" for="budget">Weekly food budget</label><div class="money"><span>₱</span><input id="budget" name="budget" type="number" inputmode="numeric" min="50" max="100000" step="50" value="${p.budget}" aria-describedby="e-budget"></div><p class="err" id="e-budget" aria-live="polite"></p>`,
 };
 export const STEPS = [
@@ -51,6 +53,7 @@ export const STEPS = [
 export function setupErrors(s) {
   const p = s.draft, e = {};
   if (s.step === 0 && !p.name.trim()) e.name = 'Enter your name';
+  if (s.step === 3 && !p.kitchen.length) e.kitchen = 'Choose at least one. Every recipe here needs a stove or an oven';
   if (s.step === 4 && !(p.budget >= 50)) e.budget = 'Enter at least ₱50';
   if (s.step === 5 && p.code && !s.tables.some((t) => t.code === p.code)) e.code = 'We can’t find that code. Check it with your friend';
   return e;

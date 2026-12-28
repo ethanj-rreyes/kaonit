@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { blocks } from '../src/domain/fit.js';
+import { blocks, lacks } from '../src/domain/fit.js';
 import { shares } from '../src/domain/meals.js';
 import { coverage, makePlan, planAdjust, priceOf, swapMeal, tableBudget, withMeals } from '../src/state/planner.js';
 import { actions, dish, fresh, me, table } from '../src/state/store.js';
@@ -12,7 +12,7 @@ test('a plan suits the person, fits the budget and never repeats a meal', () => 
     const s = as(id, patch), { ids } = makePlan(s, { size: 7 });
     assert.equal(new Set(ids).size, ids.length);
     assert.ok(priceOf(s, ids).total <= tableBudget(s), `${id} over budget`);
-    for (const m of ids) { assert.deepEqual(blocks(dish(s, m), me(s)), []); assert.ok(!dish(s, m).time || dish(s, m).time <= me(s).time); }
+    for (const m of ids) { assert.deepEqual(blocks(dish(s, m), me(s)), []); assert.ok(!dish(s, m).time || dish(s, m).time <= me(s).time); assert.deepEqual(lacks(dish(s, m), me(s)), []); }
   }
 });
 test('the sample people each get five meals', () => {

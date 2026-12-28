@@ -73,7 +73,7 @@ ${t.requests.map((id) => `<div class="note"><b>${nameOf(s, id)} wants to share y
 ${eaten(s)}
 <h2>Your table</h2><div class="code"><span>Friend code</span><b>${t.code}</b></div><p class="fine">${t.members.length > 1 ? `You share a basket and budget with ${t.members.filter((m) => m !== p.id).map((m) => nameOf(s, m)).join(' and ')}. Your health details stay private.` : 'Give this to someone to share one basket.'}</p>
 ${t.members.length > 1 ? '<button class="link" data-do="leave">Leave this table</button>' : `<form id="joinform" class="inline"><input id="joincode" aria-label="Friend’s code" placeholder="Enter a friend’s code" maxlength="7"><button class="btn sm">Ask to join</button></form><p class="err" id="e-joincode" aria-live="polite"></p>`}
-<h2>Your profile</h2>${part('food', 'Food', [GOALS[p.goal], p.allergies.length ? count(p.allergies.length, 'allergy', 'allergies') : 'no allergies'].join(', '))}${part('health', 'Health', p.condition === 'none' ? 'Nothing added' : CONDITIONS[p.condition].label)}${part('day', 'Cooking time', `Up to ${p.time} minutes`)}${part('budget', 'Weekly budget', `${whole(p.budget)} a week`)}
+<h2>Your profile</h2>${part('food', 'Food', [GOALS[p.goal], p.allergies.length ? count(p.allergies.length, 'allergy', 'allergies') : 'no allergies'].join(', '))}${part('health', 'Health', p.condition === 'none' ? 'Nothing added' : CONDITIONS[p.condition].label)}${part('day', 'Time and kitchen', `Up to ${p.time} minutes, ${p.kitchen.join(' and ') || 'nothing to cook with'}`)}${part('budget', 'Weekly budget', `${whole(p.budget)} a week`)}
 <div class="stack"><button class="btn alt" data-do="switch">Switch profile</button><button class="link mid" data-do="reset">Reset the demo</button></div></div>`;
 }
 export { dishes, select };

@@ -7,7 +7,7 @@ import { baseline, needsDoctor } from '../domain/care.js';
 import { blocks } from '../domain/fit.js';
 import { DEFAULT_ADJUST, serving } from '../domain/meals.js';
 
-const KEY = 'kaonit-v2';
+const KEY = 'kaonit-v3';
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const omit = (o, k) => Object.fromEntries(Object.entries(o).filter(([x]) => x !== k));
 

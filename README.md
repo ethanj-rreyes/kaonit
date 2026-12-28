@@ -4,7 +4,7 @@
 
 Eating better takes too many steps: find a recipe that suits you, check if it's okay for your health, match it to what a store sells, add up the cost and make it work for the people you eat with. Then do it again tomorrow. KaOnIt turns "eat healthier" into a real meal, a priced basket and a reason you can check.
 
-It weighs your health, allergies, cooking time and weekly budget. You pick a meal, see how your plate compares with published guidance, fix it in one tap, and shop for exactly what it needs. If you want a second opinion, you can ask a dietitian and choose what they see.
+It weighs your health, allergies, cooking time, kitchen (stove or oven) and weekly budget. You pick a meal, see how your plate compares with published guidance, fix it in one tap, and shop for exactly what it needs. If you want a second opinion, you can ask a dietitian and choose what they see.
 
 Built by one person for the E-Konsulta Christmas Hackathon 2026.
 

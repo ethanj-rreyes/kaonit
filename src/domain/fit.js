@@ -31,6 +31,9 @@ export function blocks(d, p) {
   return out;
 }
 
+/** Equipment a dish needs that this person doesn’t have. */
+export const lacks = (d, p) => (d.needs ?? []).filter((k) => !p.kitchen.includes(k));
+
 /** Carbs as rice exchanges, to the nearest half. */
 export const riceExchanges = (carbs) => Math.round((carbs / RICE_EXCHANGE) * 2) / 2;
 export const exchangeText = (carbs) => { const x = riceExchanges(carbs); return `${x} rice exchange${x === 1 ? '' : 's'}`; };
@@ -57,6 +60,8 @@ export function notes(d, p, a) {
     if (veg >= PLATE.veg - 0.02) out.push({ tone: 'good', text: 'Vegetables fill half the plate' });
     else if (p.goal === 'veg') out.push({ tone: 'watch', text: `Vegetables are ${pc[0]}% of the plate`, fix: true });
   }
+  const lack = lacks(d, p);
+  if (lack.length) out.push({ tone: 'watch', text: `Needs ${lack.map((k) => (k === 'oven' ? 'an oven' : 'a stove')).join(' and ')}, which you don’t have` });
   if (d.time) out.push(d.time <= p.time ? { tone: 'good', text: `${d.time} minutes, within your ${p.time}` } : { tone: 'watch', text: `${d.time} minutes, longer than your ${p.time}` });
   return out;
 }
@@ -71,7 +76,7 @@ export function forYou(dishes, p, adjust) {
   if (isReferred(p)) return [];
   const score = p.condition === 'diabetes' && !needsDoctor(p) ? (d) => { const s = shares(d, adjust(d)); return -Math.abs(s[2] - PLATE.carb) - Math.max(0, PLATE.veg - s[0]); }
     : p.condition === 'bp' ? (d) => RANK.salt(d, adjust(d)) : (d) => RANK[p.condition === 'diabetes' ? 'veg' : p.goal](d, adjust(d));
-  return dishes.filter((d) => !blocks(d, p).length && (p.condition !== 'bp' || serving(d, adjust(d)).sodium != null) && (!d.time || d.time <= p.time)).sort((x, y) => score(y) - score(x));
+  return dishes.filter((d) => !blocks(d, p).length && (p.condition !== 'bp' || serving(d, adjust(d)).sodium != null) && (!d.time || d.time <= p.time) && !lacks(d, p).length).sort((x, y) => score(y) - score(x));
 }
 
 export const MEAL_SORTS = {
