@@ -1,18 +1,20 @@
 // App state: a plain object, changed only through these actions. Saved in the browser when it can be.
 import { EATEN, PEOPLE, TABLES, GROCER, blank } from '../data/people.js';
 import { RECIPES } from '../data/recipes.js';
+import { GROUPS } from '../data/rules.js';
 import { DAY, entry } from '../domain/diary.js';
+import { baseline, needsDoctor } from '../domain/care.js';
 import { blocks } from '../domain/fit.js';
-import { DEFAULT_ADJUST } from '../domain/meals.js';
+import { DEFAULT_ADJUST, serving } from '../domain/meals.js';
 
-const KEY = 'kaonit-v1';
+const KEY = 'kaonit-v2';
 const copy = (x) => JSON.parse(JSON.stringify(x));
 const omit = (o, k) => Object.fromEntries(Object.entries(o).filter(([x]) => x !== k));
 
 const eaten = (now = Date.now()) => EATEN.map(([by, id, days]) => entry(RECIPES.find((d) => d.id === id), by, DEFAULT_ADJUST, now - days * DAY));
 
 export const fresh = () => copy({
-  log: eaten(),
+  log: eaten(), care: {},
   role: null, me: null, screen: 'role', tab: 'meals', open: null, plan: null, via: null, sheet: null, draft: null, step: 0,
   people: PEOPLE, tables: TABLES, grocer: GROCER, own: [], asks: [], adjust: {}, servings: {},
   meal: { q: '', cuisine: 'All', main: '', sort: '', chips: [], all: false }, shop: { q: '', aisle: 'All', sort: '', max: '', picked: false },
@@ -25,8 +27,11 @@ export const storeOf = (s, p = me(s)) => (p?.store === s.grocer.id ? s.grocer : 
 /** Our recipes plus this person's own. Nobody else's own recipes. */
 export const dishes = (s, id = s.me) => [...RECIPES, ...s.own.filter((d) => d.by === id)];
 export const dish = (s, id) => RECIPES.find((d) => d.id === id) ?? s.own.find((d) => d.id === id);
-/** Half a cup of rice is the starting point for someone with diabetes, one cup for everyone else. */
-export const adjustOf = (s, id, p = me(s)) => s.adjust[`${p?.id}:${id}`] ?? { ...DEFAULT_ADJUST, rice: p?.condition === 'diabetes' ? 0.5 : 1 };
+/** Half a cup of rice is the starting point for diabetes, one cup for everyone else. On diabetes medicine it stays at one until a doctor agrees. */
+export const adjustOf = (s, id, p = me(s)) => {
+  const hold = p && needsDoctor(p), a = s.adjust[`${p?.id}:${id}`] ?? { ...DEFAULT_ADJUST, rice: p?.condition === 'diabetes' && !hold ? 0.5 : 1 };
+  return hold ? { ...a, rice: 1 } : a; // even if a smaller amount was saved before
+};
 export const servingsOf = (s, id) => s.servings[id] ?? table(s)?.members.length ?? 1;
 
 const editTable = (s, fn, id = s.me) => ({ ...s, tables: s.tables.map((t) => (t.members.includes(id) ? fn(t) : t)) });
@@ -48,7 +53,9 @@ export const actions = {
     if (code) next = actions.askToJoin(next, id, code);
     return actions.signIn(next, 'home', id);
   },
-  editMe: (s, patch) => editPerson(s, s.me, patch),
+  editMe: (s, patch) => editPerson(s, s.me, 'medicine' in patch || 'condition' in patch ? { carbsOk: false, ...patch } : patch),
+  startCare: (s, now = Date.now()) => ({ ...s, care: { ...s.care, [s.me]: baseline(s.log, me(s), now) } }),
+  checkIn: (s, check) => ({ ...s, care: { ...s.care, [s.me]: { ...s.care[s.me], check } } }),
   askToJoin: (s, id, code) => ({ ...s, tables: s.tables.map((t) => (t.code === code && !t.members.includes(id) && !t.requests.includes(id) ? { ...t, requests: [...t.requests, id] } : t)) }),
   answerJoin: (s, id, yes) => {
     const mine = table(s), theirs = table(s, id);
@@ -83,6 +90,8 @@ export const actions = {
     return editTable({ ...s, log: [...s.log, ...ate.map((p) => entry(d, p.id, adjustOf(s, id, p), at))] }, (t) => ({ ...t, meals: omit(t.meals, id) }));
   },
   ate: (s, id, at = Date.now()) => ({ ...s, log: [...s.log, entry(dish(s, id), s.me, adjustOf(s, id), at)] }),
+  /** Food eaten outside a recipe. It counts toward food groups only. */
+  had: (s, group, at = Date.now()) => ({ ...s, log: [...s.log, { id: `${s.me}-${group}-${at}`, by: s.me, name: GROUPS[group], at, side: true, groups: [group] }] }),
   forgetMeal: (s, id) => ({ ...s, log: s.log.filter((e) => e.id !== id || e.by !== s.me) }),
   got: (s, id) => editTable(s, (t) => ({ ...t, got: t.got.includes(id) ? t.got.filter((g) => g !== id) : [...t.got, id] })),
   clearGot: (s) => editTable(s, (t) => ({ ...t, got: [], basket: Object.fromEntries(Object.entries(t.basket).filter(([id]) => !t.got.includes(id))) })),
@@ -95,9 +104,10 @@ export const actions = {
   ask: (s, { text, health, basket, details, guardian }, id = `q${Date.now()}`) => {
     const p = me(s), t = table(s);
     const shared = { ...(health && { goal: p.goal, condition: p.condition, medicine: p.medicine, allergies: p.allergies, avoid: p.avoid, triggers: p.triggers }), ...(basket && { basket: Object.fromEntries(Object.entries(t.basket).filter(([, l]) => l.by === s.me).map(([k, l]) => [k, l.qty])), meals: Object.keys(t.meals).filter((m) => dish(s, m)) }) };
-    return { ...s, asks: [...s.asks, { id, by: s.me, name: p.name, age: p.age, text, details, guardian: !!guardian, shared, reply: '', idea: null }] };
+    return { ...s, asks: [...s.asks, { id, by: s.me, name: p.name, age: p.age, text, details, guardian: !!guardian, shared, carbs: basket ? Object.fromEntries(Object.keys(t.meals).filter((m) => dish(s, m)).map((m) => [m, serving(dish(s, m), adjustOf(s, m)).carbs])) : {}, reply: '', idea: null }] };
   },
-  reply: (s, id, reply, idea) => ({ ...s, asks: s.asks.map((a) => (a.id === id ? { ...a, reply, idea: idea || null } : a)) }),
+  /** found: the nutrition problem, watch: what to check, again: weeks until the next check. Only a dietitian fills these in. */
+  reply: (s, id, reply, idea, { found = '', watch = '', again = '' } = {}) => ({ ...s, asks: s.asks.map((a) => (a.id === id ? { ...a, reply, idea: idea || null, found, watch, again } : a)) }),
   answerIdea: (s, id) => ({ ...s, asks: s.asks.map((a) => (a.id === id ? { ...a, idea: null } : a)) }),
   deleteAsk: (s, id) => ({ ...s, asks: s.asks.filter((a) => a.id !== id) }),
 

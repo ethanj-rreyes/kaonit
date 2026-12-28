@@ -4,6 +4,8 @@ export const SOURCES = {
   bp: { name: 'Philippine Hypertension Guidelines, 2020', url: 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8678709/' },
   gerd: { name: 'National Nutrition Council, Food and GERD', url: 'https://nnc.gov.ph/mindanao-region/what-are-the-foods-to-avoid-with-gastroesophageal-reflux-disease-gerd/' },
   groups: { name: 'DOH health survey, 2023', url: 'https://www.idinsight.org/wp-content/uploads/2025/01/DOH-HPLS-Nutrition-Diet-Policy-Brief.pdf' },
+  fel: { name: 'DOST-FNRI, Food Exchange Lists', url: 'https://philjournalsci.dost.gov.ph/wp-content/uploads/2025/07/updating_the_Phil_food_exchanges_lists_.pdf' },
+  adime: { name: 'National Nutrition Council, Nutrition Care Process', url: 'https://www.nnc.gov.ph/regional-offices/mindanao/region-ix-zamboanga-peninsula/7624-know-more-about-nutrition-care-process' },
   salt: { name: 'WHO limit, shared by DOST-PCHRD', url: 'https://www.healthresearch.ph/index.php/regional-news/253-who-issues-new-guidance-on-dietary-salt-and-potassium' },
   cdcLow: { name: 'CDC, Treatment of Low Blood Sugar', url: 'https://www.cdc.gov/diabetes/treatment/treatment-low-blood-sugar-hypoglycemia.html' }, // no Philippine page found with these steps
   philfct: { name: 'DOST-FNRI, Philippine Food Composition Tables', url: 'https://i.fnri.dost.gov.ph/fct/library' },
@@ -37,3 +39,5 @@ export const TRIGGERS = {
 
 /** The seven groups in the National Guidelines for Filipinos, as the DOH survey counts them. */
 export const GROUPS = { fruit: 'Fruit', veg: 'Vegetables', meat: 'Meat and fish', egg: 'Eggs', beans: 'Beans', milk: 'Milk', carb: 'Carbs' };
+
+export const RICE_EXCHANGE = 23; // grams of carbs in one rice exchange, about half a cup of cooked rice (FNRI Food Exchange Lists, 4th edition)

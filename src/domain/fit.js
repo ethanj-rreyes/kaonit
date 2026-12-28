@@ -1,6 +1,7 @@
 // Whether a meal fits one person, and why. Order: allergies, foods they avoid, their triggers, their condition, then goals.
 import { ALLERGENS, allergensOf } from '../data/items.js';
-import { CONDITIONS, PLATE, SODIUM_DAY, TRIGGERS } from '../data/rules.js';
+import { CONDITIONS, RICE_EXCHANGE, PLATE, SODIUM_DAY, TRIGGERS } from '../data/rules.js';
+import { needsDoctor } from './care.js';
 import { foodsIn, mains, percents, serving, shares } from './meals.js';
 
 export const isTeen = (p) => p.age === '13';
@@ -30,15 +31,20 @@ export function blocks(d, p) {
   return out;
 }
 
+/** Carbs as rice exchanges, to the nearest half. */
+export const riceExchanges = (carbs) => Math.round((carbs / RICE_EXCHANGE) * 2) / 2;
+export const exchangeText = (carbs) => { const x = riceExchanges(carbs); return `${x} rice exchange${x === 1 ? '' : 's'}`; };
+
 /** Notes for this person. tone: good | watch. Each health note carries its source. */
 export function notes(d, p, a) {
   const out = [], n = serving(d, a), [veg, , carb] = shares(d, a), pc = percents([veg, 1 - veg - carb, carb]);
   if (isReferred(p)) return out;
   if (p.condition === 'diabetes') {
     if (carb <= PLATE.carb + 0.02) out.push({ tone: 'good', text: `Carbs are ${pc[2]}% of the plate, about the quarter Pinggang Pinoy suggests`, source: 'plate' });
+    else if (needsDoctor(p)) out.push({ tone: 'watch', text: `Carbs are ${pc[2]}% of the plate. Ask your doctor before you eat fewer`, doctor: true });
     else out.push({ tone: 'watch', text: `Carbs are ${pc[2]}% of the plate. Pinggang Pinoy suggests about a quarter`, source: 'plate', fix: true });
     if (veg < PLATE.veg - 0.02) out.push({ tone: 'watch', text: `Vegetables are ${pc[0]}% of the plate. Pinggang Pinoy suggests half, with fruit`, source: 'plate', fix: true });
-    out.push({ tone: 'good', text: `About ${Math.round(n.carbs)} g of carbs a serving`, source: d.own ? 'usda' : null });
+    out.push({ tone: 'good', text: `About ${Math.round(n.carbs)} g of carbs a serving, close to ${exchangeText(n.carbs)}`, source: 'fel' });
   }
   if (p.condition === 'bp' || p.goal === 'salt') {
     if (n.sodium == null) out.push({ tone: 'watch', text: 'This recipe doesn’t list its salt. Go easy on patis, toyo and salt', source: 'bp' });
@@ -63,8 +69,8 @@ const RANK = {
  *  For high blood pressure, only meals that list their salt. */
 export function forYou(dishes, p, adjust) {
   if (isReferred(p)) return [];
-  const score = p.condition === 'diabetes' ? (d) => { const s = shares(d, adjust(d)); return -Math.abs(s[2] - PLATE.carb) - Math.max(0, PLATE.veg - s[0]); }
-    : p.condition === 'bp' ? (d) => RANK.salt(d, adjust(d)) : (d) => RANK[p.goal](d, adjust(d));
+  const score = p.condition === 'diabetes' && !needsDoctor(p) ? (d) => { const s = shares(d, adjust(d)); return -Math.abs(s[2] - PLATE.carb) - Math.max(0, PLATE.veg - s[0]); }
+    : p.condition === 'bp' ? (d) => RANK.salt(d, adjust(d)) : (d) => RANK[p.condition === 'diabetes' ? 'veg' : p.goal](d, adjust(d));
   return dishes.filter((d) => !blocks(d, p).length && (p.condition !== 'bp' || serving(d, adjust(d)).sodium != null) && (!d.time || d.time <= p.time)).sort((x, y) => score(y) - score(x));
 }
 
