@@ -5,7 +5,7 @@ import { RECIPES } from '../data/recipes.js';
 import { CONDITIONS, TRIGGERS } from '../data/rules.js';
 import { demand } from '../domain/basket.js';
 import { find, searchItems, shelf } from '../domain/catalog.js';
-import { AVOID, GOALS, blocks } from '../domain/fit.js';
+import { AVOID, GOALS, blocks, exchangeText } from '../domain/fit.js';
 import { count, esc, list, peso, select, whole } from './html.js';
 
 const bar = (title, note) => `<header class="dbar"><div><h1>${title}</h1><p>${note}</p></div><button class="pill" data-do="switch">Sign out</button></header>`;
@@ -39,7 +39,7 @@ function shared(a) {
     out.push(['Allergies', h.allergies.length ? list(h.allergies.map((x) => ALLERGENS[x])) : 'None'], ['Doesn’t eat', h.avoid.length ? list(h.avoid.map((x) => AVOID[x])) : 'Nothing listed']);
   }
   for (const [k, v] of Object.entries(a.details ?? {})) out.push([k, v]);
-  if (h.meals) out.push(['Meals planned', h.meals.length ? list(h.meals.map((m) => RECIPES.find((r) => r.id === m)?.name ?? 'Their own recipe')) : 'None yet']);
+  if (h.meals) out.push(['Meals planned', h.meals.length ? h.meals.map((m) => { const r = RECIPES.find((x) => x.id === m); return r ? `${r.name}${a.carbs?.[m] != null ? ` (${exchangeText(a.carbs[m])} of carbs)` : ''}` : 'Their own recipe'; }).join(', ') : 'None yet']);
   if (h.basket) out.push(['Added to basket', Object.keys(h.basket).length ? list(Object.entries(h.basket).map(([id, q]) => `${q} × ${ITEM[id]?.name ?? 'store item'}`)) : 'Nothing yet']);
   return out;
 }
@@ -48,8 +48,8 @@ export function dietView(s) {
   if (!a) return `${bar('Questions', 'Sample dietitian')}<div class="dbody"><h2>No questions yet</h2><p class="mut">People decide when to ask and what you can see. Their questions show up here.</p></div>`;
   const facts = { allergies: [], avoid: [], triggers: [], condition: 'none', ...a.shared }, ok = RECIPES.filter((r) => !blocks(r, facts).length);
   return `${bar('Questions', 'Sample dietitian')}<div class="dbody dcols ask"><div class="inbox">${s.asks.slice().reverse().map((x) => `<button data-do="openask" data-id="${x.id}" ${x === a ? 'aria-current="true"' : ''}><b>${esc(x.name)}</b><small>${x.reply ? 'Answered' : 'Waiting'}</small><span>${esc(x.text)}</span></button>`).join('')}</div>
-<section><h2>${esc(a.name)} asks</h2><p class="q">${esc(a.text)}</p>${a.guardian ? '<p class="mut">A parent or guardian knows about this question.</p>' : ''}<dl class="facts">${shared(a).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+<section><h2>${esc(a.name)} asks</h2><p class="q">${esc(a.text)}</p>${a.guardian ? '<p class="mut">A parent or guardian knows about this question.</p>' : ''}<h3>Assessment</h3><dl class="facts">${shared(a).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
 ${!('condition' in a.shared) ? `<p class="note">${esc(a.name)} didn’t share health details.</p>` : ''}
-<form id="reply"><label class="fld" for="rtext">Your reply</label><textarea id="rtext" rows="5" maxlength="1200" aria-describedby="e-rtext">${esc(a.reply)}</textarea><p class="err" id="e-rtext" aria-live="polite"></p>${select('ridea', '', [['', 'No suggestion'], ...ok.map((r) => [r.id, r.name])], a.idea ?? '', 'Suggest a meal')}<button class="btn">${a.reply ? 'Update reply' : 'Send reply'}</button></form></section></div>`;
+<form id="reply"><label class="fld" for="rfound">Nutrition diagnosis</label><textarea id="rfound" rows="2" maxlength="600" placeholder="Problem, its cause and the signs">${esc(a.found)}</textarea><label class="fld" for="rtext">Intervention</label><textarea id="rtext" rows="5" maxlength="1200" aria-describedby="e-rtext">${esc(a.reply)}</textarea><p class="err" id="e-rtext" aria-live="polite"></p>${select('ridea', '', [['', 'No suggestion'], ...ok.map((r) => [r.id, r.name])], a.idea ?? '', 'Suggest a meal')}<div class="duo"><label class="fld" for="rwatch">What to monitor<input id="rwatch" maxlength="200" placeholder="Rice portions, blood sugar log" value="${esc(a.watch)}"></label>${select('ragain', '', [['', 'Not set'], ['1', '1 week'], ['2', '2 weeks'], ['4', '4 weeks']], a.again ?? '', 'Check again in')}</div><button class="btn">${a.reply ? 'Update reply' : 'Send reply'}</button></form></section></div>`;
 }
 export { AISLES, whole };

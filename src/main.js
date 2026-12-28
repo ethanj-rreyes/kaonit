@@ -128,10 +128,13 @@ const DO = {
     const planned = s.open === 'plan', next = planned ? actions.adjustMeal(s, d.id, planAdjust(s, dish(s, d.id))) : s;
     update({ ...next, tab: 'meals', open: d.id, via: planned ? 'plan' : null });
   },
-  plan: (d) => { update({ ...s, plan: makePlan(s, { size: Number(d.v ?? 5) }), open: 'plan', via: null }); say('Plan ready'); },
+  plan: (d) => { update({ ...s, plan: makePlan(s, { size: Number(d.v ?? 5) }), open: 'plan', tab: 'meals', via: null }); main.scrollTop = 0; say('Plan ready'); },
   swap: (d) => { const plan = swapMeal(s, d.id); if (plan === s.plan) return say('Nothing else fits right now'); const i = s.plan.ids.indexOf(d.id); update({ ...s, plan }); $$('.pl')[i]?.classList.add('new'); say(`Swapped for ${dish(s, plan.ids[i]).name}`); },
   dropextra: (d) => update({ ...s, plan: { ...s.plan, extras: s.plan.extras.filter((x) => x !== d.id) } }),
-  addplan: () => { const n = s.plan.ids.length; update({ ...withMeals(s, s.plan.ids, s.plan.extras), plan: null, open: null, tab: 'basket' }); say(`${n} meals added to your basket`); },
+  doctorok: () => { const open = s.open, size = s.plan?.size, next = actions.editMe(s, { carbsOk: true }); update(open === 'plan' ? { ...next, plan: makePlan(next, { size }) } : next); say('Saved'); },
+  had: (d) => { update(actions.had(s, d.v)); say('Saved'); },
+  checkin: (d) => { update(actions.checkIn(s, d.v)); },
+  addplan: () => { const n = s.plan.ids.length; update({ ...actions.startCare(withMeals(s, s.plan.ids, s.plan.extras)), plan: null, open: null, tab: 'basket' }); say(`${n} meals added to your basket`); },
   lane: (d) => { scrolls = {}; update(patch('meal', { ...fresh().meal, ...JSON.parse(d.more) })); main.scrollTop = 0; },
   cuisine: (d) => { update(patch('meal', { cuisine: d.v, all: d.v === 'All' ? false : s.meal.all })); main.scrollTop = 0; $(`.tabs2 [data-v="${d.v}"]`).scrollIntoView({ inline: 'center', block: 'nearest' }); },
   chip: (d) => update(patch('meal', { chips: s.meal.chips.includes(d.v) ? s.meal.chips.filter((c) => c !== d.v) : [...s.meal.chips, d.v] })),
@@ -226,7 +229,7 @@ const SUBMIT = {
     const details = Object.fromEntries([...f.querySelectorAll('[data-detail]')].filter((x) => x.value.trim()).map((x) => [x.dataset.detail, x.value.trim()]));
     update(actions.ask(s, { text, health: $('#share-health').checked, basket: $('#share-basket').checked, details, guardian: teen && ok })); main.scrollTop = 0; say('Question sent');
   },
-  reply: () => { const text = $('#rtext').value.trim(); if (errors({ rtext: text ? '' : 'Write a reply first' })) return; const id = s.desk.open ?? s.asks.at(-1).id; update(actions.reply(s, id, text, $('#ridea').value)); say('Reply sent'); },
+  reply: () => { const text = $('#rtext').value.trim(); if (errors({ rtext: text ? '' : 'Write a reply first' })) return; const id = s.desk.open ?? s.asks.at(-1).id; update(actions.reply(s, id, text, $('#ridea').value, { found: $('#rfound').value.trim(), watch: $('#rwatch').value.trim(), again: $('#ragain').value })); say('Reply sent'); },
   joinform: () => { const code = $('#joincode').value.trim().toUpperCase(), t = s.tables.find((x) => x.code === code); if (errors({ joincode: !t ? 'We can’t find that code' : t.members.includes(s.me) ? 'That’s your own code' : '' })) return; update(actions.askToJoin(s, s.me, code)); $('#e-joincode').textContent = 'Request sent. They’ll see it in their You tab.'; },
   csv: () => csv($('#csvtext').value),
 };

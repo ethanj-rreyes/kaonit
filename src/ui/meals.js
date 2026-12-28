@@ -9,6 +9,8 @@ import { SIDE_VEG, costOf, foodsIn, mains, percents, riceOf, serving, servingCos
 import { adjustOf, dish, dishes, me, servingsOf, storeOf, table } from '../state/store.js';
 import { I, icon } from './icons.js';
 import { cap, count, esc, link, list, num, select, source, whole } from './html.js';
+import { needsDoctor } from '../domain/care.js';
+import { doctorNote } from './plan.js';
 import { plate } from './plate.js';
 
 const adj = (s) => (d) => adjustOf(s, d.id);
@@ -65,10 +67,11 @@ export function mealView(s) {
 <div class="key">${[['veg', 'Vegetables'], ['pro', 'Protein'], ['car', 'Rice and carbs']].map(([c, l], i) => `<div><b>${pc[i]}%</b><small><i class="${c}"></i>${l}</small></div>`).join('')}</div>
 ${no.length ? `<div class="note"><b>This doesn’t suit you</b>${no.map((x) => `<br>${x}`).join('')}</div>` : ''}
 ${why.length ? `<ul class="why">${why.map((x) => `<li class="${x.tone}">${icon(x.tone === 'good' ? I.check : I.right, 18)}<span>${x.text}${x.source ? `. ${source(x.source)}` : ''}</span></li>`).join('')}</ul>` : ''}
+${needsDoctor(p) && d.r ? doctorNote : ''}
 ${gap && !isReferred(p) && !no.length ? `<div class="fix">${a.veg ? `<p><b>${a.veg.g} g of ${ITEM[a.veg.id].name.toLowerCase()} added</b> to each serving</p><button class="link" data-do="noveg">Remove</button>`
     : `<p><b>Fill half the plate</b> with a side of vegetables</p>${select('f-veg', 'vegPick', veg.map((v) => [v, ITEM[v].name]), pick, 'Vegetable')}<button class="btn sm" data-do="addveg" data-id="${pick}" data-g="${gap}">Add ${gap} g</button>`}</div>` : ''}
 <div class="opts"><div class="serv"><span>Servings</span><button data-do="serve" data-n="${n - 1}" aria-label="Fewer servings">−</button><b aria-live="polite">${n}</b><button data-do="serve" data-n="${n + 1}" aria-label="More servings">+</button></div>
-${d.r ? `<div class="seg" role="group" aria-label="Cups of rice"><span>Rice</span>${[[0, 'None'], [0.5, '½ cup'], [1, '1 cup']].map(([v, l]) => `<button data-do="rice" data-v="${v}" aria-pressed="${a.rice === v}">${l}</button>`).join('')}</div>` : ''}</div>
+${d.r ? `<div class="seg" role="group" aria-label="Cups of rice"><span>Rice</span>${[[0, 'None'], [0.5, '½ cup'], [1, '1 cup']].filter(([v]) => v === 1 || !needsDoctor(p)).map(([v, l]) => `<button data-do="rice" data-v="${v}" aria-pressed="${a.rice === v}">${l}</button>`).join('')}</div>` : ''}</div>
 <button class="btn" ${added ? 'data-do="tab" data-tab="basket"' : 'data-do="addmeal"'}>${added ? 'See your basket' : `Add ingredients, ${whole(cost)}`}</button>
 ${bare.length ? `<p class="fine">Not counting ${list(bare.map((l) => l.item.name.toLowerCase()))}, which ${bare.length > 1 ? 'have' : 'has'} no verified price yet.</p>` : ''}${out.length ? `<p class="fine">Sold out at ${esc(storeOf(s).name)}: ${list(out.map((l) => l.item.name.toLowerCase()))}.</p>` : ''}
 <div class="links"><button class="link" data-do="sheet" data-sheet="cook">Nutrition and steps</button><button class="link" data-do="ate">I ate this</button>${d.own ? '<button class="link" data-do="editrecipe">Edit recipe</button>' : ''}</div>

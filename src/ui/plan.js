@@ -9,6 +9,9 @@ import { dish, me, storeOf, table } from '../state/store.js';
 import { I, icon } from './icons.js';
 import { count, esc, list, source, whole } from './html.js';
 import { plate } from './plate.js';
+import { needsDoctor } from '../domain/care.js';
+
+export const doctorNote = '<div class="note"><b>Rice stays at one cup for now</b><br>Eating fewer carbs on diabetes medicine can make your blood sugar too low. Ask your doctor first.<div class="links"><button class="link" data-do="doctorok">My doctor agreed</button></div></div>';
 
 const SOURCE = { diabetes: 'plate', bp: 'bp', gerd: 'gerd' };
 function fact(p, d, a) {
@@ -32,6 +35,7 @@ export function planView(s) {
   return `<div class="top"><button type="button" class="bk" data-do="back">${icon(I.left, 20)}All meals</button><h1>${ids.length ? `${count(ids.length, 'meal')}, picked for you` : 'Nothing fits right now'}</h1>
 ${ids.length ? `<p>${whole(after.total - before.total)} for ${count(people, 'person', 'people')}. ${whole(left)} left this week.</p>` : `<p>Try a bigger budget, more cooking time or another shop.</p>`}</div>
 <div class="pad plan"><div class="seg" role="group" aria-label="How many meals"><span>Meals</span>${[3, 5, 7].map((n) => `<button data-do="plan" data-v="${n}" aria-pressed="${size === n}">${n}</button>`).join('')}</div>
+${needsDoctor(p) ? doctorNote : ''}
 ${ids.length && ids.length < size ? `<p class="note">Only ${ids.length} fit your needs and what’s left of your budget.</p>` : ''}
 ${ids.map((id) => { const d = dish(s, id), a = planAdjust(s, d); return `<div class="pl"><button class="go" data-do="meal" data-id="${id}">${plate(shares(d, a))}<span><b>${esc(d.name)}</b><small>${d.time ? `${d.time} min` : 'Time not listed'}, ${fact(p, d, a)}</small></span></button><button class="link" data-do="swap" data-id="${id}" aria-label="Swap ${esc(d.name)}">Swap</button></div>`; }).join('')}
 ${ids.length ? `<h2>${have.length} of 7 food groups</h2><ul class="grp">${Object.entries(GROUPS).map(([k, v]) => `<li class="${have.includes(k) ? 'on' : ''}">${have.includes(k) ? icon(I.check, 16) : ''}${v}${have.includes(k) ? '' : ', missing'}</li>`).join('')}</ul>

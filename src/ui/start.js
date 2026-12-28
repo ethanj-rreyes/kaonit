@@ -31,7 +31,7 @@ export const FIELDS = {
   health: (p) => {
     const c = CONDITIONS[p.condition];
     return `<fieldset><legend>Is there a condition we should plan around?</legend>${picks('condition', 'radio', opts(CONDITIONS), p.condition)}</fieldset>
-${p.condition === 'diabetes' ? `<fieldset><legend>Do you take insulin or diabetes medicine?</legend>${picks('medicine', 'radio', [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']], p.medicine)}</fieldset>${p.medicine && p.medicine !== 'no' ? `<p class="note">Changing how many carbs you eat can change your blood sugar. Talk to your doctor before you cut back. </p>` : ''}` : ''}
+${p.condition === 'diabetes' ? `<fieldset><legend>Do you take insulin or diabetes medicine?</legend>${picks('medicine', 'radio', [['yes', 'Yes'], ['no', 'No'], ['unsure', 'Not sure']], p.medicine)}</fieldset>${p.medicine && p.medicine !== 'no' ? `<p class="note">Changing how many carbs you eat can change your blood sugar. Your plans keep one cup of rice until you tell us your doctor agreed.</p>` : ''}` : ''}
 ${p.condition === 'gerd' ? `<fieldset><legend>What sets it off for you?</legend>${picks('triggers', 'checkbox', opts(TRIGGERS), p.triggers)}</fieldset><p class="fine">Tomato, high-fat and spicy food are on the National Nutrition Council’s list. The others are for your own triggers. ${source('gerd')}</p>` : ''}
 ${c.mode === 'refer' ? `<p class="note">${c.say}${c.source ? ` ${source(c.source)}` : ''}</p>` : ''}
 ${p.age === '13' && p.condition !== 'none' ? '<p class="note">Go through this with a parent or guardian and your doctor before you change what you eat.</p>' : ''}

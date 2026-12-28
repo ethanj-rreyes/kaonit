@@ -25,7 +25,7 @@ with sync_playwright() as p:
     do('role', role='home'); do('newprofile'); page.click('#setup .btn'); see('Enter your name')
     page.fill('#name', 'Ana'); page.press('#name', 'Enter'); see('What you like to eat')
     pick('goal-veg'); pick('allergies-egg'); pick('avoid-pork'); shot('setup-food'); page.click('#setup .btn')
-    pick('condition-diabetes'); pick('medicine-yes'); see('Talk to your doctor'); pick('condition-gerd'); pick('triggers-tomato'); shot('setup-health'); page.click('#setup .btn')
+    pick('condition-diabetes'); pick('medicine-yes'); see('Your plans keep one cup of rice'); pick('condition-gerd'); pick('triggers-tomato'); shot('setup-health'); page.click('#setup .btn')
     pick('time-45'); page.click('#setup .btn'); page.fill('#budget', '10'); page.click('#setup .btn'); see('at least ₱50')
     page.fill('#budget', '900'); page.click('#setup .btn'); page.fill('#code', 'koi-999'); page.click('#setup .btn'); see('can’t find that code')
     page.fill('#code', 'koi-482'); shot('setup-share'); page.click('#setup .btn'); see('What are you cooking, Ana?')
@@ -48,7 +48,7 @@ with sync_playwright() as p:
     page.locator('.ard').scroll_into_view_if_needed(); shot('plan-why'); tab('meals')
 
     # What Marco has been eating
-    tab('you'); see('4 meals you logged'); shot('you-eaten'); tab('meals'); page.click('.track [data-id=tinola]'); do('ate'); tab('you'); see('5 meals you logged'); page.click('.sec summary'); do('forget'); see('4 meals you logged'); tab('meals')
+    tab('you'); see('4 meals you logged'); see('What stands out'); see('4 of 7'); do('had', v='fruit'); see('5 of 7'); shot('you-eaten'); tab('meals'); page.click('.track [data-id=tinola]'); do('ate'); tab('you'); see('5 meals you logged'); page.click('.sec summary'); do('forget'); see('4 meals you logged'); tab('meals')
 
     # Filters
     do('back') if page.locator('[data-do=back]').count() else None; do('cuisine', v='Mexican'); see('2 meals'); do('cuisine', v='All'); do('chip', v='quick'); shot('filters')
@@ -84,7 +84,7 @@ with sync_playwright() as p:
 
     # The dietitian answers and suggests a meal
     tab('you'); do('switch'); do('back'); page.set_viewport_size({'width': 1280, 'height': 800}); do('role', role='diet'); see('Marco asks'); see('Diabetes')
-    page.fill('#rtext', 'Good plate. Try ratatouille for more vegetables.'); page.select_option('#ridea', 'ratatouille'); shot('dietitian'); page.click('#reply .btn'); see('Answered')
+    page.fill('#rfound', 'Low vegetable intake, from few vegetables at meals.'); page.fill('#rwatch', 'Vegetables at each meal'); page.select_option('#ragain', '2'); page.fill('#rtext', 'Good plate. Try ratatouille for more vegetables.'); page.select_option('#ridea', 'ratatouille'); shot('dietitian'); page.click('#reply .btn'); see('Answered')
 
     # The grocer changes a price, uploads a list and checks demand
     do('switch'); do('role', role='store'); page.fill('#price-okra', '31'); page.press('#price-okra', 'Tab'); page.click('#csv .btn'); see('2 products updated'); shot('grocer')
@@ -92,7 +92,7 @@ with sync_playwright() as p:
 
     # It all survives a reload, and Marco sees the reply
     page.reload(); see('Meal deals'); do('switch'); page.set_viewport_size({'width': 360, 'height': 720}); do('role', role='home'); do('signin', id='marco')
-    tab('shop'); do('pickshop', id='grocer'); page.fill('#q', 'mega'); see('Mega sardines'); tab('ask'); see('Try ratatouille'); shot('reply'); do('idea'); see('Chicken ratatouille')
+    tab('shop'); do('pickshop', id='grocer'); page.fill('#q', 'mega'); see('Mega sardines'); tab('ask'); see('Try ratatouille'); see('In 2 weeks'); shot('reply'); do('idea'); see('Chicken ratatouille')
     tab('you'); do('switch'); do('back'); shot('start')
     assert not errors, errors
     print('demo flow passed')
